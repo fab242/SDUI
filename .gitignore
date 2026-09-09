@@ -1,0 +1,22 @@
+# Zugangsdaten und Laufzeitdaten
+.env
+.env-old
+*.env.local
+*.token
+token_*.json
+state.json
+data/
+state/
+debug/
+dump/
+
+# Python und Betriebssystem
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Lokale Sicherungen und Archive
+*.zip
+*.bak
+*.backup
+*.icon-backup-*

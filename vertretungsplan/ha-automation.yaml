@@ -1,0 +1,39 @@
+# OPTIONAL – nur nötig, wenn zusätzlich zur WhatsApp-Nachricht aus dem Container
+# noch eine HA-Benachrichtigung kommen soll (App-Push, TTS, Dashboard-Hinweis).
+# Der WhatsApp-Versand selbst passiert bereits im Container.
+
+automation:
+  - alias: "Vertretungsplan 7b – Änderung melden"
+    id: vertretungsplan_7b_change
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: sensor.vertretungsplan_7b
+        attribute: geaendert
+        to: true
+    condition:
+      - condition: template
+        value_template: "{{ not state_attr('sensor.vertretungsplan_7b','fehler') }}"
+    action:
+      - service: notify.persistent_notification
+        data:
+          title: "Vertretungsplan 7b geändert"
+          message: "{{ state_attr('sensor.vertretungsplan_7b','text') }}"
+      # Beispiel App-Push:
+      # - service: notify.mobile_app_fabian_handy
+      #   data:
+      #     title: "Vertretungsplan 7b"
+      #     message: "{{ state_attr('sensor.vertretungsplan_7b','text') }}"
+
+  - alias: "Vertretungsplan 7b – Abruf-Fehler melden"
+    id: vertretungsplan_7b_error
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: sensor.vertretungsplan_7b
+        to: "Fehler"
+    action:
+      - service: notify.persistent_notification
+        data:
+          title: "Vertretungsplan – Abruf fehlgeschlagen"
+          message: "{{ state_attr('sensor.vertretungsplan_7b','fehler') }}"

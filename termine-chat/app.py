@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Eigener SDUI-Termine-Chat: liest sensor.sdui_termine aus HA und sendet neue Termine einzeln via WAHA."""
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+import time
+from datetime import datetime
+from pathlib import Path
+
+import requests
+
+
+def env(name: str, default: str | None = None) -> str:
+    value = os.getenv(name, default)
+    if value is None or not value.strip():
+        raise SystemExit(f"FEHLER: {name} ist nicht gesetzt.")
+    return value.strip()
+
+
+HA_URL = env("HA_URL").rstrip("/")
+HA_TOKEN = env("HA_TOKEN")
+WAHA_URL = env("WAHA_URL").rstrip("/")
+WAHA_SESSION = env("WAHA_SESSION", "default")
+WAHA_TERMINE_CHAT_ID = env("WAHA_TERMINE_CHAT_ID")
+WAHA_APIKEY = os.getenv("WAHA_APIKEY", "").strip()
+POLL_SECONDS = max(60, int(os.getenv("POLL_SECONDS", "300")))
+DRY_RUN = os.getenv("DRY_RUN", "true").lower() in {"1", "true", "yes", "on"}
+SEND_EXISTING_ON_FIRST_RUN = os.getenv("SEND_EXISTING_ON_FIRST_RUN", "false").lower() in {"1", "true", "yes", "on"}
+STATE_FILE = Path(os.getenv("DATA_DIR", "/data")) / "state.json"
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+log = logging.getLogger("termine-chat")
+
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_state(state: dict) -> None:
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def event_key(event: dict) -> str:
+    raw = str(event.get("id") or "")
+    if raw:
+        return raw
+    payload = "|".join(str(event.get(key) or "") for key in ("titel", "beginn", "ende", "beschreibung"))
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def format_date(value: str) -> str:
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone().strftime("%d.%m.%Y")
+    except Exception:
+        return value or "Unbekannt"
+
+
+def format_message(event: dict) -> str:
+    description = str(event.get("beschreibung") or "").strip() or "Keine weitere Beschreibung."
+    return "\n".join((
+        f"*Datum:* {format_date(str(event.get('beginn') or ''))}",
+        f"*Termin:* {event.get('titel') or 'Ohne Titel'}",
+        f"*Beschreibung:* {description}",
+    ))
+
+
+def get_events() -> list[dict]:
+    response = requests.get(
+        f"{HA_URL}/api/states/sensor.sdui_termine",
+        headers={"Authorization": f"Bearer {HA_TOKEN}"}, timeout=20,
+    )
+    response.raise_for_status()
+    events = response.json().get("attributes", {}).get("termine", [])
+    return [event for event in events if isinstance(event, dict)]
+
+
+def send_message(text: str) -> None:
+    if DRY_RUN:
+        log.info("DRY_RUN: würde senden: %s", text.replace("\n", " | "))
+        return
+    headers = {"Content-Type": "application/json"}
+    if WAHA_APIKEY:
+        headers["X-Api-Key"] = WAHA_APIKEY
+    response = requests.post(
+        f"{WAHA_URL}/api/sendText",
+        json={"session": WAHA_SESSION, "chatId": WAHA_TERMINE_CHAT_ID, "text": text},
+        headers=headers, timeout=30,
+    )
+    response.raise_for_status()
+
+
+def run_once() -> None:
+    state = load_state()
+    sent = set(state.get("sent_event_keys", []))
+    events = get_events()
+    keys = {event_key(event) for event in events}
+    if not state and not SEND_EXISTING_ON_FIRST_RUN:
+        state["sent_event_keys"] = sorted(keys)
+        state["last_check"] = datetime.now().isoformat(timespec="seconds")
+        save_state(state)
+        log.info("Erster Lauf: %d vorhandene Termine als bekannt markiert, nichts gesendet.", len(keys))
+        return
+    for event in events:
+        key = event_key(event)
+        if key in sent:
+            continue
+        send_message(format_message(event))
+        sent.add(key)
+        log.info("Termin verarbeitet: %s", event.get("titel") or key)
+    state["sent_event_keys"] = sorted(sent)[-200:]
+    state["last_check"] = datetime.now().isoformat(timespec="seconds")
+    save_state(state)
+
+
+if __name__ == "__main__":
+    while True:
+        try:
+            run_once()
+        except Exception as error:  # noqa: BLE001
+            log.exception("Terminabruf fehlgeschlagen: %s", error)
+        time.sleep(POLL_SECONDS)

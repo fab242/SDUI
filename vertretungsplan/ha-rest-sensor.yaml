@@ -1,0 +1,35 @@
+# In Home Assistant unter configuration.yaml einfügen (oder als eigene Datei
+# per !include einbinden). Danach: Entwicklerwerkzeuge -> YAML -> "Konfiguration
+# neu laden" (oder HA neu starten).
+#
+# Ersetzt die MQTT-Variante: HA fragt den Vertretungsplan-Container direkt per
+# HTTP ab (http://192.168.0.83:8199/status). Kein Passwort, keine Broker-
+# Konfiguration nötig - die IP ist die deines Unraid-Servers.
+
+sensor:
+  - platform: rest
+    name: Vertretungsplan 7b
+    unique_id: vertretungsplan_7b
+    resource: http://192.168.0.83:8199/status
+    method: GET
+    scan_interval: 60           # WAHA-Status wird jede Minute aktualisiert
+    timeout: 15
+    value_template: "{{ value_json.status }}"
+    json_attributes:
+      - klasse
+      - anzahl
+      - eintraege
+      - text
+      - geaendert
+      - letzte_pruefung
+      - fehler
+      - whatsapp_status
+      - whatsapp_fehler
+      - plan_datum
+    json_attributes_path: "$"
+
+rest_command:
+  vertretungsplan_waha_reconnect:
+    url: http://192.168.0.83:8199/waha/reconnect
+    method: POST
+    timeout: 20

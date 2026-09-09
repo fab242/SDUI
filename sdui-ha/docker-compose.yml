@@ -1,0 +1,19 @@
+services:
+  sdui-ha:
+    build: .
+    image: sdui-ha:2.0
+    container_name: sdui-ha
+    restart: unless-stopped
+    env_file:
+      - ./sdui.env
+    ports:
+      - "8099:8099"
+    volumes:
+      - /mnt/user/appdata/sdui-ha/data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+    labels:
+      net.unraid.docker.icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/home-assistant.png

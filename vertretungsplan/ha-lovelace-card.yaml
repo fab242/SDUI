@@ -1,0 +1,30 @@
+# Lovelace: Karte hinzufügen -> "Manuell" -> diesen YAML-Block einfügen.
+# Der Sensor sensor.vertretungsplan_7b wird per MQTT-Discovery automatisch angelegt.
+
+type: vertical-stack
+cards:
+  - type: markdown
+    content: >-
+      ## 📕 Vertretungsplan 7b
+
+      {% set s = 'sensor.vertretungsplan_7b' %}
+      {% set eintraege = state_attr(s, 'eintraege') %}
+
+      {% if state_attr(s, 'fehler') %}
+        ⚠️ **Fehler beim Abruf:** {{ state_attr(s, 'fehler') }}
+      {% elif eintraege %}
+        {% for e in eintraege %}
+      - {{ e }}
+        {% endfor %}
+      {% else %}
+        ✅ Keine Einträge für die 7b.
+      {% endif %}
+
+      ---
+      *Zuletzt geprüft: {{ state_attr(s, 'letzte_pruefung') | as_timestamp | timestamp_custom('%d.%m.%Y %H:%M', true) if state_attr(s, 'letzte_pruefung') else 'unbekannt' }}*
+
+  - type: entities
+    entities:
+      - entity: sensor.vertretungsplan_7b
+        name: Status
+        secondary_info: last-changed

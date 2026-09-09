@@ -1,0 +1,17 @@
+services:
+  vertretungsplan:
+    build: .
+    # Alternativ nach `docker build -t vplan:latest .`:
+    # image: vplan:latest
+    container_name: vertretungsplan
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Europe/Berlin
+    ports:
+      - "8199:8199"
+    volumes:
+      - /mnt/user/appdata/vertretungsplan:/data
+    image: vplan:latest
+    labels:
+      net.unraid.docker.icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/ical.png
