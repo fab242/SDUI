@@ -1,6 +1,6 @@
 name: SDUI Home Assistant Bridge
 slug: sdui_ha
-version: "1.0.0"
+version: "1.0.7"
 description: SDUI-Daten für Home Assistant (Stundenplan, Chats, News, Cloud, Kalender und Klassenbuch).
 url: https://sdui.app
 arch:
@@ -9,13 +9,19 @@ arch:
   - armv7
 startup: services
 boot: auto
+init: false
+hassio_api: true
 homeassistant_api: true
 ports:
-  8099/tcp: 8099
+  8099/tcp: 8109
 options:
   slink: evangelische-gemeinschaftsschule-erfurt
   interval: 900
   days_ahead: 7
+  entity_prefix: sdui_test
+  log_level: info
+  ha_url: http://homeassistant:8123
+  ha_token: ""
   kind_name: Kjell Herz
   kind_username: ""
   kind_password: ""
@@ -33,6 +39,10 @@ schema:
   slink: str
   interval: int(60,3600)
   days_ahead: int(1,30)
+  entity_prefix: str
+  log_level: list(trace|debug|info|warning|error)
+  ha_url: str
+  ha_token: password?
   kind_name: str
   kind_username: str
   kind_password: password
