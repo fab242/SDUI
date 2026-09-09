@@ -7,6 +7,10 @@ token_*.json
 state.json
 data/
 state/
+sessions/
+media/
+waha-current.env
+.waha.env
 debug/
 dump/
 
