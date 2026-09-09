@@ -1,0 +1,48 @@
+name: SDUI Home Assistant Bridge
+slug: sdui_ha
+version: "1.0.0"
+description: SDUI-Daten für Home Assistant (Stundenplan, Chats, News, Cloud, Kalender und Klassenbuch).
+url: https://sdui.app
+arch:
+  - amd64
+  - aarch64
+  - armv7
+startup: services
+boot: auto
+homeassistant_api: true
+ports:
+  8099/tcp: 8099
+options:
+  slink: evangelische-gemeinschaftsschule-erfurt
+  interval: 900
+  days_ahead: 7
+  kind_name: Kjell Herz
+  kind_username: ""
+  kind_password: ""
+  kind_timetable_id: ""
+  adult_name: Fabian Herz
+  adult_username: ""
+  adult_password: ""
+  infopoint_url: ""
+  infopoint_username: ""
+  infopoint_password: ""
+  infopoint_account_slug: ""
+  news_account_slug: ""
+  news_user_id: ""
+schema:
+  slink: str
+  interval: int(60,3600)
+  days_ahead: int(1,30)
+  kind_name: str
+  kind_username: str
+  kind_password: password
+  kind_timetable_id: str
+  adult_name: str
+  adult_username: str
+  adult_password: password
+  infopoint_url: str?
+  infopoint_username: str?
+  infopoint_password: password?
+  infopoint_account_slug: str?
+  news_account_slug: str?
+  news_user_id: str?

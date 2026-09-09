@@ -1,0 +1,33 @@
+#!/usr/bin/with-contenv bashio
+set -e
+
+export PYTHONUNBUFFERED=1
+export PYTHONPATH=/app
+export TZ=Europe/Berlin
+export SDUI_STATE_DIR=/data
+export HA_URL=http://supervisor/core
+export HA_TOKEN="${SUPERVISOR_TOKEN}"
+export SDUI_ENTITY_PREFIX=sdui
+export SDUI_SLINK="$(bashio::config 'slink')"
+export SDUI_INTERVAL="$(bashio::config 'interval')"
+export SDUI_DAYS_AHEAD="$(bashio::config 'days_ahead')"
+
+export ACCOUNT_1_NAME="$(bashio::config 'kind_name')"
+export ACCOUNT_1_ROLE=kind
+export ACCOUNT_1_USER="$(bashio::config 'kind_username')"
+export ACCOUNT_1_PASSWORD="$(bashio::config 'kind_password')"
+export ACCOUNT_1_TIMETABLE_ID="$(bashio::config 'kind_timetable_id')"
+
+export ACCOUNT_2_NAME="$(bashio::config 'adult_name')"
+export ACCOUNT_2_ROLE=erwachsener
+export ACCOUNT_2_USER="$(bashio::config 'adult_username')"
+export ACCOUNT_2_PASSWORD="$(bashio::config 'adult_password')"
+
+export INFOPOINT_URL="$(bashio::config 'infopoint_url')"
+export INFOPOINT_USERNAME="$(bashio::config 'infopoint_username')"
+export INFOPOINT_PASSWORD="$(bashio::config 'infopoint_password')"
+export INFOPOINT_ACCOUNT_SLUG="$(bashio::config 'infopoint_account_slug')"
+export SDUI_NEWS_ACCOUNT_SLUG="$(bashio::config 'news_account_slug')"
+export SDUI_NEWS_USER_ID="$(bashio::config 'news_user_id')"
+
+exec python -m app.main
