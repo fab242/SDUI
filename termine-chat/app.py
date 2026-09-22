@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import time
 from datetime import datetime
 from pathlib import Path
@@ -62,6 +63,25 @@ def format_date(value: str) -> str:
         return value or "Unbekannt"
 
 
+WHATSAPP_RELEVANT = re.compile(
+    r"\\b(?:kurztest|test(?:s)?|klassenarbeit(?:en)?|klausur(?:en)?|"
+    r"prüfung(?:en)?|pruefung(?:en)?|lernkontrolle(?:n)?|"
+    r"hausaufgabe(?:n)?|abgabe(?:termin(?:e)?)?|abgeben|abgegeben|"
+    r"einreichen|einzureichen)\\b",
+    re.IGNORECASE,
+)
+
+
+def is_whatsapp_relevant(event: dict) -> bool:
+    if str(event.get("typ") or "").casefold() == "hausaufgabe":
+        return True
+    text = " ".join((
+        str(event.get("titel") or ""),
+        str(event.get("beschreibung") or ""),
+    ))
+    return bool(WHATSAPP_RELEVANT.search(text))
+
+
 def format_message(event: dict) -> str:
     description = str(event.get("beschreibung") or "").strip() or "Keine weitere Beschreibung."
     return "\n".join((
@@ -111,9 +131,13 @@ def run_once() -> None:
         key = event_key(event)
         if key in sent:
             continue
+        if not is_whatsapp_relevant(event):
+            sent.add(key)
+            log.info("Termin nur im Dashboard, nicht per WhatsApp: %s", event.get("titel") or key)
+            continue
         send_message(format_message(event))
         sent.add(key)
-        log.info("Termin verarbeitet: %s", event.get("titel") or key)
+        log.info("WhatsApp-Termin verarbeitet: %s", event.get("titel") or key)
     state["sent_event_keys"] = sorted(sent)[-200:]
     state["last_check"] = datetime.now().isoformat(timespec="seconds")
     save_state(state)
