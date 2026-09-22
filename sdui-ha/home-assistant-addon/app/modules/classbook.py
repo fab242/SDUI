@@ -18,8 +18,22 @@ log = logging.getLogger("sdui.classbook")
 
 
 def _items(payload: Any) -> list[dict[str, Any]]:
-    data = payload.get("data", []) if isinstance(payload, dict) else []
-    return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
+    """Findet Eintraege sowohl in Listen als auch in SDUI-Dict-Antworten."""
+    root = payload.get("data", payload) if isinstance(payload, dict) else payload
+    if isinstance(root, list):
+        return [item for item in root if isinstance(item, dict)]
+    if not isinstance(root, dict):
+        return []
+    for key in ("entries", "items", "data"):
+        node = root.get(key)
+        if isinstance(node, list):
+            return [item for item in node if isinstance(item, dict)]
+        if isinstance(node, dict):
+            values = [item for item in node.values() if isinstance(item, dict)]
+            if values:
+                return values
+    values = [item for item in root.values() if isinstance(item, dict)]
+    return values if any("date" in item or "begins_at" in item for item in values) else []
 
 
 def _short_date(value: Any) -> str:
