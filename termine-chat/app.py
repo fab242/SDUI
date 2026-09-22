@@ -29,6 +29,8 @@ WAHA_TERMINE_CHAT_ID = env("WAHA_TERMINE_CHAT_ID")
 WAHA_APIKEY = os.getenv("WAHA_APIKEY", "").strip()
 POLL_SECONDS = max(60, int(os.getenv("POLL_SECONDS", "300")))
 DRY_RUN = os.getenv("DRY_RUN", "true").lower() in {"1", "true", "yes", "on"}
+DRY_RUN_SEND_TO_FABIAN = os.getenv("DRY_RUN_SEND_TO_FABIAN", "false").lower() in {"1", "true", "yes", "on"}
+WAHA_FABIAN_CHAT_ID = os.getenv("WAHA_FABIAN_CHAT_ID", "491755270456@c.us").strip()
 SEND_EXISTING_ON_FIRST_RUN = os.getenv("SEND_EXISTING_ON_FIRST_RUN", "false").lower() in {"1", "true", "yes", "on"}
 STATE_FILE = Path(os.getenv("DATA_DIR", "/data")) / "state.json"
 
@@ -101,19 +103,29 @@ def get_events() -> list[dict]:
     return [event for event in events if isinstance(event, dict)]
 
 
-def send_message(text: str) -> None:
-    if DRY_RUN:
-        log.info("DRY_RUN: würde senden: %s", text.replace("\n", " | "))
-        return
+def _send_to_chat(chat_id: str, text: str) -> None:
     headers = {"Content-Type": "application/json"}
     if WAHA_APIKEY:
         headers["X-Api-Key"] = WAHA_APIKEY
     response = requests.post(
         f"{WAHA_URL}/api/sendText",
-        json={"session": WAHA_SESSION, "chatId": WAHA_TERMINE_CHAT_ID, "text": text},
+        json={"session": WAHA_SESSION, "chatId": chat_id, "text": text},
         headers=headers, timeout=30,
     )
     response.raise_for_status()
+
+
+def send_message(text: str) -> None:
+    if DRY_RUN:
+        log.info("DRY_RUN: würde an den Termine-Chat senden: %s", text.replace("\n", " | "))
+        if DRY_RUN_SEND_TO_FABIAN:
+            if not WAHA_FABIAN_CHAT_ID:
+                log.warning("DRY_RUN-Testversand aktiv, aber WAHA_FABIAN_CHAT_ID fehlt.")
+                return
+            _send_to_chat(WAHA_FABIAN_CHAT_ID, text)
+            log.info("DRY_RUN-Testnachricht an Fabian Herz gesendet.")
+        return
+    _send_to_chat(WAHA_TERMINE_CHAT_ID, text)
 
 
 def run_once() -> None:
