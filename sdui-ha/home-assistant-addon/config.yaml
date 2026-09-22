@@ -1,6 +1,6 @@
 name: SDUI Home Assistant Bridge
 slug: sdui_ha
-version: "1.0.7"
+version: "1.0.8"
 description: SDUI-Daten für Home Assistant (Stundenplan, Chats, News, Cloud, Kalender und Klassenbuch).
 url: https://sdui.app
 arch:
@@ -35,6 +35,10 @@ options:
   infopoint_account_slug: ""
   news_account_slug: ""
   news_user_id: ""
+  classbook_account_slug: ""
+  classbook_id: "18711"
+  classbook_course_ids: ""
+  classbook_limit: 50
 schema:
   slink: str
   interval: int(60,3600)
@@ -56,3 +60,7 @@ schema:
   infopoint_account_slug: str?
   news_account_slug: str?
   news_user_id: str?
+  classbook_account_slug: str?
+  classbook_id: str
+  classbook_course_ids: str?
+  classbook_limit: int(1,100)
