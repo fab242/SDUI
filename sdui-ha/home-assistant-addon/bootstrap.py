@@ -35,6 +35,10 @@ mapping = {
     "INFOPOINT_ACCOUNT_SLUG": "infopoint_account_slug",
     "SDUI_NEWS_ACCOUNT_SLUG": "news_account_slug",
     "SDUI_NEWS_USER_ID": "news_user_id",
+    "SDUI_CLASSBOOK_ACCOUNT_SLUG": "classbook_account_slug",
+    "SDUI_CLASSBOOK_ID": "classbook_id",
+    "SDUI_CLASSBOOK_COURSE_IDS": "classbook_course_ids",
+    "SDUI_CLASSBOOK_LIMIT": "classbook_limit",
 }
 for environment, key in mapping.items():
     os.environ[environment] = option(options, key)
