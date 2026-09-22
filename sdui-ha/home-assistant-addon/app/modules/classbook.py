@@ -12,7 +12,7 @@ from app.config import Account, Settings
 from app.core.ha_client import HaClient
 from app.core.sdui_client import SduiClient
 from app.modules.base import Module
-from app.modules.timetable import build_index, fetch_timetable
+from app.modules.timetable import build_index, fetch_timetable, find_lessons
 
 log = logging.getLogger("sdui.classbook")
 
@@ -133,6 +133,20 @@ def _entry(raw: dict[str, Any], course_id: str = "") -> dict[str, Any] | None:
     }
 
 
+def _numeric_ids(value: Any) -> list[str]:
+    result: list[str] = []
+    if isinstance(value, (str, int)) and str(value).isdigit():
+        result.append(str(value))
+    elif isinstance(value, dict):
+        candidate = value.get("id") or value.get("course_id")
+        if isinstance(candidate, (str, int)) and str(candidate).isdigit():
+            result.append(str(candidate))
+    elif isinstance(value, list):
+        for item in value:
+            result.extend(_numeric_ids(item))
+    return result
+
+
 def _course_ids(account: Account, client: SduiClient) -> list[str]:
     configured = (
         os.getenv("SDUI_CLASSBOOK_COURSE_IDS", "")
@@ -143,17 +157,38 @@ def _course_ids(account: Account, client: SduiClient) -> list[str]:
         return list(dict.fromkeys(ids))
     if not account.timetable_id:
         return []
+
+    discovered: list[str] = []
     try:
         today = date.today()
         payload = fetch_timetable(
             client, account.timetable_id, today - timedelta(days=14), today + timedelta(days=90)
         )
-        ids = list(build_index(payload).get("courses", {}).keys())
-        if ids:
-            log.info("%s: %d Klassenbuch-Kurse automatisch erkannt", account.name, len(ids))
+        discovered.extend(build_index(payload).get("courses", {}).keys())
+        for lesson in find_lessons(payload):
+            for key in ("course_id", "course_ids", "course"):
+                discovered.extend(_numeric_ids(lesson.get(key)))
+            meta = lesson.get("meta") if isinstance(lesson.get("meta"), dict) else {}
+            for key in ("course_id", "course_ids", "course"):
+                discovered.extend(_numeric_ids(meta.get(key)))
+        discovered = list(dict.fromkeys(value for value in discovered if value.isdigit()))
+        if discovered:
+            log.info(
+                "%s: %d Klassenbuch-Kurse automatisch erkannt: %s",
+                account.name, len(discovered), ", ".join(discovered),
+            )
     except Exception:
         log.exception("%s: Kurs-IDs konnten nicht automatisch ermittelt werden", account.name)
-    return ids
+
+    if not discovered:
+        legacy = os.getenv("SDUI_CLASSBOOK_FALLBACK_COURSE_ID", "3588724").strip()
+        if legacy:
+            log.warning(
+                "%s: keine Kurs-IDs im Stundenplan; verwende bekannten Kurs %s als Rueckfall",
+                account.name, legacy,
+            )
+            discovered = [legacy]
+    return discovered
 
 
 def _calendar_events(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
