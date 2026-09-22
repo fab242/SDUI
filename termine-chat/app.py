@@ -30,7 +30,7 @@ WAHA_APIKEY = os.getenv("WAHA_APIKEY", "").strip()
 POLL_SECONDS = max(60, int(os.getenv("POLL_SECONDS", "300")))
 DRY_RUN = os.getenv("DRY_RUN", "true").lower() in {"1", "true", "yes", "on"}
 DRY_RUN_SEND_TO_FABIAN = os.getenv("DRY_RUN_SEND_TO_FABIAN", "false").lower() in {"1", "true", "yes", "on"}
-WAHA_FABIAN_CHAT_ID = os.getenv("WAHA_FABIAN_CHAT_ID", "491755270456@c.us").strip()
+WAHA_FABIAN_CHAT_ID = os.getenv("WAHA_FABIAN_CHAT_ID", "").strip()
 SEND_EXISTING_ON_FIRST_RUN = os.getenv("SEND_EXISTING_ON_FIRST_RUN", "false").lower() in {"1", "true", "yes", "on"}
 STATE_FILE = Path(os.getenv("DATA_DIR", "/data")) / "state.json"
 
