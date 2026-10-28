@@ -32,6 +32,8 @@ DRY_RUN = os.getenv("DRY_RUN", "true").lower() in {"1", "true", "yes", "on"}
 DRY_RUN_SEND_TO_FABIAN = os.getenv("DRY_RUN_SEND_TO_FABIAN", "false").lower() in {"1", "true", "yes", "on"}
 WAHA_FABIAN_CHAT_ID = os.getenv("WAHA_FABIAN_CHAT_ID", "").strip()
 SEND_EXISTING_ON_FIRST_RUN = os.getenv("SEND_EXISTING_ON_FIRST_RUN", "false").lower() in {"1", "true", "yes", "on"}
+HA_READ_RETRIES = max(1, int(os.getenv("HA_READ_RETRIES", "4")))
+HA_READ_RETRY_SECONDS = max(1, int(os.getenv("HA_READ_RETRY_SECONDS", "15")))
 STATE_FILE = Path(os.getenv("DATA_DIR", "/data")) / "state.json"
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -94,13 +96,27 @@ def format_message(event: dict) -> str:
 
 
 def get_events() -> list[dict]:
-    response = requests.get(
-        f"{HA_URL}/api/states/sensor.sdui_termine",
-        headers={"Authorization": f"Bearer {HA_TOKEN}"}, timeout=20,
-    )
-    response.raise_for_status()
-    events = response.json().get("attributes", {}).get("termine", [])
-    return [event for event in events if isinstance(event, dict)]
+    """Liest den Sensor. Nur lesend: Retry bei 404/5xx/Verbindungsfehlern (z. B. nach HA-Neustart) kann nichts doppelt senden."""
+    last_error: Exception | None = None
+    for attempt in range(1, HA_READ_RETRIES + 1):
+        try:
+            response = requests.get(
+                f"{HA_URL}/api/states/sensor.sdui_termine",
+                headers={"Authorization": f"Bearer {HA_TOKEN}"}, timeout=20,
+            )
+            response.raise_for_status()
+            events = response.json().get("attributes", {}).get("termine", [])
+            return [event for event in events if isinstance(event, dict)]
+        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as error:
+            status = getattr(getattr(error, "response", None), "status_code", None)
+            if isinstance(error, requests.HTTPError) and status not in (404,) and (status or 0) < 500:
+                raise  # z. B. 401/403: nicht wiederholen
+            last_error = error
+            log.warning("Sensor nicht lesbar (Versuch %d/%d): %s", attempt, HA_READ_RETRIES, error)
+            if attempt < HA_READ_RETRIES:
+                time.sleep(HA_READ_RETRY_SECONDS * attempt)
+    assert last_error is not None
+    raise last_error
 
 
 def _send_to_chat(chat_id: str, text: str) -> None:
