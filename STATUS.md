@@ -6,8 +6,9 @@
 - Das bestehende Projekt-Repository ist `fab242/SDUI`.
 - Eine grundlegende KI-Projektdokumentation wird über einen eigenen Onboarding-PR vorgeschlagen.
 - Home Assistant: Die Vertretungsplan-App prüft seit 2026-11-01 in den Fenstern 06:55, 17:55 und 19:55 Uhr jeweils 120 Minuten lang alle fünf Minuten.
-- Ein nach 18:25 Uhr veröffentlichter Montags-Vertretungseintrag wurde beim kontrollierten Sofortabruf erkannt; Home-Assistant-Sensor und WhatsApp-Versand wurden erfolgreich aktualisiert.
-- Das SDUI-Dashboard zeigt am Samstag und Sonntag in der ersten Stundenplan-Karte den kommenden Montag; Montag bis Freitag bleibt die Anzeige auf dem aktuellen Tag.
+- Ein nach 18:25 Uhr veröffentlichter Montags-Vertretungseintrag wurde beim kontrollierten Sofortabruf erkannt; der Home-Assistant-Sensor wurde erfolgreich aktualisiert.
+- Vertretungsplan-Nachrichten gehen ausschließlich an die produktive Vertretungsgruppe; der persönliche Testchat ist deaktiviert.
+- Das SDUI-Dashboard startet am Samstag und Sonntag auf der Montagskarte; Montag bis Freitag bleibt der jeweilige aktuelle Wochentag vorausgewählt.
 
 ## Noch offen
 - Aktueller fachlicher Entwicklungsstand: aus der vorhandenen Projektarbeit prüfen und hier dokumentieren.
