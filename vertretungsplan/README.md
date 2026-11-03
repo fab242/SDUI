@@ -13,7 +13,7 @@ Home-Assistant-Server: `192.168.0.127` (fragt den Container per HTTP ab)
 Unraid-Container (Python), 192.168.0.83:8199
    ├─ Formular-Login auf der Schulseite (Session-Cookie)
    ├─ HTML-Tabellen + verlinkte PDFs parsen
-   ├─ Zeilen mit "7b" filtern → SHA256-Fingerprint → /data/state.json
+   ├─ Zeilen mit "7b" filtern → SHA256-Fingerprint je Plandatum → /data/state.json
    ├─ HTTP GET /status liefert aktuellen Stand als JSON
    └─ WhatsApp nur bei Änderung
 
