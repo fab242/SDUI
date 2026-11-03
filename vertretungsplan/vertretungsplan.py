@@ -489,6 +489,36 @@ def fingerprint(entries: list[str]) -> str:
     return hashlib.sha256(norm.encode("utf-8")).hexdigest()
 
 
+
+def classify_plan_update(
+    entries: list[str],
+    plan_datum: str,
+    state: dict,
+    notify_always: bool = False,
+    notify_on_empty: bool = True,
+) -> tuple[str, bool, bool, bool]:
+    """Bewertet Änderungen immer innerhalb desselben Plandatums.
+
+    Ein neu beobachteter Tag ist ein eigener Ausgangsstand. Ein leerer Plan für
+    diesen Tag löst keine Nachricht aus; vorhandene Einträge werden einmalig
+    gemeldet. Danach führen nur echte Änderungen desselben Tages zur Meldung.
+    """
+    fp = fingerprint(entries)
+    prev_fp = state.get("fingerprint")
+    prev_plan_datum = str(state.get("plan_datum") or "")
+    first_for_plan = prev_fp is None or prev_plan_datum != plan_datum
+    changed = not first_for_plan and fp != prev_fp
+
+    if notify_always:
+        should_notify = True
+    elif first_for_plan:
+        should_notify = bool(entries)
+    else:
+        should_notify = changed and (bool(entries) or notify_on_empty)
+
+    return fp, changed, first_for_plan, should_notify
+
+
 def load_state() -> dict:
     if STATE_FILE.exists():
         try:
@@ -757,23 +787,26 @@ def run_once() -> None:
             update_status([], False, error=str(e))
             return
 
-    fp = fingerprint(entries)
     state = load_state()
-    prev_fp = state.get("fingerprint")
-    first_run = prev_fp is None
-    changed = (fp != prev_fp)
+    fp, changed, first_for_plan, should_notify = classify_plan_update(
+        entries,
+        plan_datum,
+        state,
+        notify_always=NOTIFY_ALWAYS,
+        notify_on_empty=NOTIFY_ON_EMPTY,
+    )
 
-    log.info("%d Einträge gefunden, geändert=%s (erster Lauf=%s)", len(entries), changed, first_run)
+    log.info(
+        "%d Einträge gefunden, geändert=%s (erster Lauf für Datum=%s)",
+        len(entries),
+        changed,
+        first_for_plan,
+    )
 
     update_status(entries, changed, plan_datum=plan_datum)
 
-    should_notify = NOTIFY_ALWAYS or (changed and (entries or NOTIFY_ON_EMPTY))
-    if first_run and not NOTIFY_ALWAYS:
-        # Beim allerersten Lauf nur senden, wenn tatsaechlich Eintraege da sind
-        should_notify = bool(entries)
-
     if should_notify:
-        send_whatsapp(format_message(entries, changed and not first_run, plan_datum))
+        send_whatsapp(format_message(entries, changed, plan_datum))
     else:
         log.info("Keine Änderung - keine Nachricht.")
 
