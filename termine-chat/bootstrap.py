@@ -18,6 +18,8 @@ mapping = {
     "DRY_RUN": "dry_run",
     "DRY_RUN_SEND_TO_FABIAN": "dry_run_send_to_fabian",
     "WAHA_FABIAN_CHAT_ID": "waha_fabian_chat_id",
+    "WAHA_TEST_CHAT_ID": "waha_test_chat_id",
+    "TEST_BUTTON_ENTITY": "test_button_entity",
     "SEND_EXISTING_ON_FIRST_RUN": "send_existing_on_first_run",
     "RESEND_ALL_NOW": "resend_all_now",
 }
@@ -41,8 +43,8 @@ if not os.environ["HA_TOKEN"]:
     raise SystemExit("HA-Zugriffstoken fehlt.")
 if value("dry_run_send_to_fabian", "false").lower() in {"1", "true", "yes", "on"}:
     if value("dry_run", "true").lower() not in {"1", "true", "yes", "on"}:
-        print("Testversand an Fabian Herz wird ignoriert, weil Dry Run ausgeschaltet ist.", flush=True)
-    elif not value("waha_fabian_chat_id"):
-        raise SystemExit("Testversand ist aktiv, aber die Fabian-Chat-ID fehlt.")
+        print("Testversand an die Testgruppe wird ignoriert, weil Dry Run ausgeschaltet ist.", flush=True)
+    elif not (value("waha_test_chat_id") or value("waha_fabian_chat_id")):
+        raise SystemExit("Testversand ist aktiv, aber weder Test-Chat-ID noch Fabian-Chat-ID ist gesetzt.")
 
 os.execvp("python", ["python", "/app/app.py"])
