@@ -41,9 +41,13 @@ class VersandhistorieTest(unittest.TestCase):
         self.sent: list[str] = []
         self.send_patch = mock.patch.object(self.app, "send_message", side_effect=self.sent.append)
         self.send_patch.start()
+        # Kein HTTP-Aufruf an Home Assistant fuer den Statussensor.
+        self.status_patch = mock.patch.object(self.app, "set_status")
+        self.status_patch.start()
 
     def tearDown(self):
         self.send_patch.stop()
+        self.status_patch.stop()
         self.tmp.cleanup()
 
     def run_with(self, events):
@@ -104,6 +108,15 @@ class VersandhistorieTest(unittest.TestCase):
                 self.run_with(events)
         self.run_with(events)
         self.assertEqual(len(calls) + len(self.sent), 5)
+
+    def test_einmaliger_neuversand_bleibt_einmalig(self):
+        events = make_events(250)
+        self.app.save_state({"sent_event_keys": [str(e["id"]) for e in events]})
+        self.app.RESEND_ALL_NOW = True
+        self.run_with(events)
+        self.assertEqual(len(self.sent), 250)
+        self.run_with(events)
+        self.assertEqual(len(self.sent), 250, "Neuversand darf nur einmal greifen")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,0 @@
-services:
-  termine-chat:
-    build: .
-    container_name: termine-chat
-    restart: unless-stopped
-    env_file: .env
-    volumes:
-      - ./data:/data
