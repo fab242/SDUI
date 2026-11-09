@@ -1,0 +1,28 @@
+configuration:
+  ha_url:
+    name: Home Assistant URL
+  ha_token:
+    name: Home Assistant token
+  waha_url:
+    name: WAHA URL
+  waha_session:
+    name: WAHA session
+  waha_termine_chat_id:
+    name: Appointments chat ID
+  waha_apikey:
+    name: WAHA API key
+  poll_seconds:
+    name: Poll interval
+  dry_run:
+    name: Dry Run
+    description: Logs delivery without notifying the appointments chat.
+  dry_run_send_to_fabian:
+    name: Send test to Fabian Herz
+    description: During Dry Run, sends real test messages only to Fabian Herz. Has no effect outside Dry Run.
+  waha_fabian_chat_id:
+    name: Fabian Herz chat ID
+  send_existing_on_first_run:
+    name: Send existing appointments on first start
+  resend_all_now:
+    name: Resend all events once
+    description: Resets the send history once and processes all existing events again.

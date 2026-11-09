@@ -1,0 +1,2 @@
+#!/usr/bin/with-contenv bashio
+exec python /app/bootstrap.py

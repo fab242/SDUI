@@ -1,0 +1,40 @@
+name: SDUI Termine-Chat
+slug: termine_chat
+version: "1.1.3"
+description: Sendet wichtige SDUI-Termine und optionale Dry-Run-Tests über WAHA.
+url: https://github.com/fab242/SDUI
+arch:
+  - amd64
+  - aarch64
+  - armv7
+startup: services
+boot: auto
+init: false
+hassio_api: true
+homeassistant_api: true
+options:
+  ha_url: http://homeassistant:8123
+  ha_token: ""
+  waha_url: ""
+  waha_session: default
+  waha_termine_chat_id: ""
+  waha_apikey: ""
+  poll_seconds: 300
+  dry_run: true
+  dry_run_send_to_fabian: false
+  waha_fabian_chat_id: ""
+  send_existing_on_first_run: false
+  resend_all_now: false
+schema:
+  ha_url: str
+  ha_token: password?
+  waha_url: str
+  waha_session: str
+  waha_termine_chat_id: str
+  waha_apikey: password?
+  poll_seconds: int(60,3600)
+  dry_run: bool
+  dry_run_send_to_fabian: bool
+  waha_fabian_chat_id: password?
+  send_existing_on_first_run: bool
+  resend_all_now: bool

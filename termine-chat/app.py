@@ -32,8 +32,7 @@ DRY_RUN = os.getenv("DRY_RUN", "true").lower() in {"1", "true", "yes", "on"}
 DRY_RUN_SEND_TO_FABIAN = os.getenv("DRY_RUN_SEND_TO_FABIAN", "false").lower() in {"1", "true", "yes", "on"}
 WAHA_FABIAN_CHAT_ID = os.getenv("WAHA_FABIAN_CHAT_ID", "").strip()
 SEND_EXISTING_ON_FIRST_RUN = os.getenv("SEND_EXISTING_ON_FIRST_RUN", "false").lower() in {"1", "true", "yes", "on"}
-HA_READ_RETRIES = max(1, int(os.getenv("HA_READ_RETRIES", "4")))
-HA_READ_RETRY_SECONDS = max(1, int(os.getenv("HA_READ_RETRY_SECONDS", "15")))
+RESEND_ALL_NOW = os.getenv("RESEND_ALL_NOW", "false").lower() in {"1", "true", "yes", "on"}
 STATE_FILE = Path(os.getenv("DATA_DIR", "/data")) / "state.json"
 # Obergrenze der Versandhistorie. IDs aktuell vorhandener Termine werden nie verworfen,
 # sonst gelten sie beim naechsten Lauf wieder als neu und werden erneut gesendet.
@@ -55,6 +54,31 @@ def save_state(state: dict) -> None:
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def set_status(status: str, **attributes: object) -> None:
+    """Aktualisiert den vom Dashboard verwendeten Statussensor."""
+    payload = {
+        "state": status,
+        "attributes": {
+            "friendly_name": "SDUI Termine-Chat",
+            "icon": "mdi:message-check-outline",
+            "dry_run": DRY_RUN,
+            "testversand_an_fabian": DRY_RUN_SEND_TO_FABIAN,
+            "last_update": datetime.now().astimezone().isoformat(timespec="seconds"),
+            **attributes,
+        },
+    }
+    try:
+        response = requests.post(
+            f"{HA_URL}/api/states/sensor.termine_chat_status",
+            json=payload,
+            headers={"Authorization": f"Bearer {HA_TOKEN}"},
+            timeout=20,
+        )
+        response.raise_for_status()
+    except Exception as error:  # noqa: BLE001
+        log.warning("Statussensor konnte nicht aktualisiert werden: %s", error)
+
+
 def event_key(event: dict) -> str:
     raw = str(event.get("id") or "")
     if raw:
@@ -71,10 +95,10 @@ def format_date(value: str) -> str:
 
 
 WHATSAPP_RELEVANT = re.compile(
-    r"\\b(?:kurztest|test(?:s)?|klassenarbeit(?:en)?|klausur(?:en)?|"
+    r"\b(?:kurztest|test(?:s)?|klassenarbeit(?:en)?|klausur(?:en)?|"
     r"prüfung(?:en)?|pruefung(?:en)?|lernkontrolle(?:n)?|"
     r"hausaufgabe(?:n)?|abgabe(?:termin(?:e)?)?|abgeben|abgegeben|"
-    r"einreichen|einzureichen)\\b",
+    r"einreichen|einzureichen)\b",
     re.IGNORECASE,
 )
 
@@ -99,27 +123,13 @@ def format_message(event: dict) -> str:
 
 
 def get_events() -> list[dict]:
-    """Liest den Sensor. Nur lesend: Retry bei 404/5xx/Verbindungsfehlern (z. B. nach HA-Neustart) kann nichts doppelt senden."""
-    last_error: Exception | None = None
-    for attempt in range(1, HA_READ_RETRIES + 1):
-        try:
-            response = requests.get(
-                f"{HA_URL}/api/states/sensor.sdui_termine",
-                headers={"Authorization": f"Bearer {HA_TOKEN}"}, timeout=20,
-            )
-            response.raise_for_status()
-            events = response.json().get("attributes", {}).get("termine", [])
-            return [event for event in events if isinstance(event, dict)]
-        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as error:
-            status = getattr(getattr(error, "response", None), "status_code", None)
-            if isinstance(error, requests.HTTPError) and status not in (404,) and (status or 0) < 500:
-                raise  # z. B. 401/403: nicht wiederholen
-            last_error = error
-            log.warning("Sensor nicht lesbar (Versuch %d/%d): %s", attempt, HA_READ_RETRIES, error)
-            if attempt < HA_READ_RETRIES:
-                time.sleep(HA_READ_RETRY_SECONDS * attempt)
-    assert last_error is not None
-    raise last_error
+    response = requests.get(
+        f"{HA_URL}/api/states/sensor.sdui_termine",
+        headers={"Authorization": f"Bearer {HA_TOKEN}"}, timeout=20,
+    )
+    response.raise_for_status()
+    events = response.json().get("attributes", {}).get("termine", [])
+    return [event for event in events if isinstance(event, dict)]
 
 
 def _send_to_chat(chat_id: str, text: str) -> None:
@@ -166,6 +176,14 @@ def trim_sent_keys(known: list[str], current: set[str]) -> list[str]:
 
 def run_once() -> None:
     state = load_state()
+    if RESEND_ALL_NOW and not state.get("resend_all_now_consumed"):
+        state["sent_event_keys"] = []
+        state["resend_all_now_consumed"] = True
+        save_state(state)
+        log.info("Einmaliger Neuversand aktiviert: Versandhistorie wurde zurückgesetzt.")
+    elif not RESEND_ALL_NOW and state.pop("resend_all_now_consumed", None) is not None:
+        save_state(state)
+        log.info("Einmaliger Neuversand ist wieder bereit.")
     # Reihenfolge erhalten (aelteste zuerst), Duplikate entfernen.
     known: list[str] = list(dict.fromkeys(str(k) for k in state.get("sent_event_keys", [])))
     sent = set(known)
@@ -205,11 +223,20 @@ def run_once() -> None:
     state["sent_event_keys"] = trim_sent_keys(known, keys)
     state["last_check"] = datetime.now().isoformat(timespec="seconds")
     save_state(state)
+    set_status(
+        "verbunden",
+        letzte_pruefung=state["last_check"],
+        termine_gesamt=len(events),
+        gesendete_ids=len(sent),
+    )
+
 
 if __name__ == "__main__":
+    set_status("gestartet")
     while True:
         try:
             run_once()
         except Exception as error:  # noqa: BLE001
             log.exception("Terminabruf fehlgeschlagen: %s", error)
+            set_status("Fehler", fehler=str(error))
         time.sleep(POLL_SECONDS)

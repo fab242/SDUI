@@ -1,6 +1,10 @@
-FROM python:3.12-slim
+ARG BUILD_FROM
+FROM $BUILD_FROM
+
+RUN pip install --no-cache-dir requests==2.32.3
+
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py .
-CMD ["python", "/app/app.py"]
+COPY app.py bootstrap.py /app/
+COPY rootfs /
+
+RUN chmod a+x /etc/services.d/termine-chat/run

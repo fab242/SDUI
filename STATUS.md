@@ -1,6 +1,6 @@
 # Projektstatus – SDUI
 
-**Stand: 2026-11-01**
+**Stand: 2026-11-09**
 
 ## Bestätigt
 - Das bestehende Projekt-Repository ist `fab242/SDUI`.
@@ -9,6 +9,8 @@
 - Ein nach 18:25 Uhr veröffentlichter Montags-Vertretungseintrag wurde beim kontrollierten Sofortabruf erkannt; der Home-Assistant-Sensor wurde erfolgreich aktualisiert.
 - Vertretungsplan-Nachrichten gehen ausschließlich an die produktive Vertretungsgruppe; der persönliche Testchat ist deaktiviert.
 - Die SDUI-Ansichten in `dashboard-home` und `dashboard-home-flex` starten am Samstag und Sonntag auf der Montagskarte; Montag bis Freitag bleibt der jeweilige aktuelle Wochentag vorausgewählt.
+- termine-chat: Am 2026-11-09 sendete die HA-App ab mehr als 200 Terminen dieselben Termine alle fünf Minuten erneut. Ursache war die Kürzung der Versandhistorie auf 200 Einträge. Live wurde die Kürzung entfernt (App 1.1.2 neu gebaut, stummer Dry-Run, danach produktiv); seit 13:36 Uhr läuft der Versand ohne Wiederholungen.
+- termine-chat: Der Quellcode der HA-App liegt im Repository (`termine-chat/`, Version 1.1.3 mit vollständiger Historienkorrektur und Regressionstests).
 
 ## Noch offen
 - Aktueller fachlicher Entwicklungsstand: aus der vorhandenen Projektarbeit prüfen und hier dokumentieren.
