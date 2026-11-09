@@ -35,6 +35,9 @@ SEND_EXISTING_ON_FIRST_RUN = os.getenv("SEND_EXISTING_ON_FIRST_RUN", "false").lo
 HA_READ_RETRIES = max(1, int(os.getenv("HA_READ_RETRIES", "4")))
 HA_READ_RETRY_SECONDS = max(1, int(os.getenv("HA_READ_RETRY_SECONDS", "15")))
 STATE_FILE = Path(os.getenv("DATA_DIR", "/data")) / "state.json"
+# Obergrenze der Versandhistorie. IDs aktuell vorhandener Termine werden nie verworfen,
+# sonst gelten sie beim naechsten Lauf wieder als neu und werden erneut gesendet.
+MAX_SENT_KEYS = max(1000, int(os.getenv("MAX_SENT_KEYS", "5000")))
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 log = logging.getLogger("termine-chat")
@@ -144,32 +147,64 @@ def send_message(text: str) -> None:
     _send_to_chat(WAHA_TERMINE_CHAT_ID, text)
 
 
+def trim_sent_keys(known: list[str], current: set[str]) -> list[str]:
+    """Begrenzt die Historie, ohne IDs aktuell vorhandener Termine zu verwerfen.
+
+    Entfernt werden nur die aeltesten Eintraege, die im Sensor nicht mehr vorkommen.
+    """
+    overflow = len(known) - MAX_SENT_KEYS
+    if overflow <= 0:
+        return known
+    kept: list[str] = []
+    for key in known:
+        if overflow > 0 and key not in current:
+            overflow -= 1
+            continue
+        kept.append(key)
+    return kept
+
+
 def run_once() -> None:
     state = load_state()
-    sent = set(state.get("sent_event_keys", []))
+    # Reihenfolge erhalten (aelteste zuerst), Duplikate entfernen.
+    known: list[str] = list(dict.fromkeys(str(k) for k in state.get("sent_event_keys", [])))
+    sent = set(known)
     events = get_events()
     keys = {event_key(event) for event in events}
+    if not events:
+        # Leerer oder unvollstaendiger Sensor: Historie nicht anfassen, sonst wuerde
+        # spaeter alles erneut gesendet.
+        log.warning("Keine Termine vom Sensor erhalten - Versandhistorie bleibt unveraendert.")
+        return
     if not state and not SEND_EXISTING_ON_FIRST_RUN:
         state["sent_event_keys"] = sorted(keys)
         state["last_check"] = datetime.now().isoformat(timespec="seconds")
         save_state(state)
         log.info("Erster Lauf: %d vorhandene Termine als bekannt markiert, nichts gesendet.", len(keys))
         return
+
+    def remember(key: str) -> None:
+        sent.add(key)
+        known.append(key)
+        state["sent_event_keys"] = trim_sent_keys(known, keys)
+        # Nach jedem Termin sichern: bricht ein spaeterer Versand ab, werden bereits
+        # gesendete Termine nicht wiederholt.
+        save_state(state)
+
     for event in events:
         key = event_key(event)
         if key in sent:
             continue
         if not is_whatsapp_relevant(event):
-            sent.add(key)
+            remember(key)
             log.info("Termin nur im Dashboard, nicht per WhatsApp: %s", event.get("titel") or key)
             continue
         send_message(format_message(event))
-        sent.add(key)
+        remember(key)
         log.info("WhatsApp-Termin verarbeitet: %s", event.get("titel") or key)
-    state["sent_event_keys"] = sorted(sent)[-200:]
+    state["sent_event_keys"] = trim_sent_keys(known, keys)
     state["last_check"] = datetime.now().isoformat(timespec="seconds")
     save_state(state)
-
 
 if __name__ == "__main__":
     while True:
