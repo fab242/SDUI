@@ -1,4 +1,4 @@
-# SDUI Termine-Chat 1.1.3
+# SDUI Termine-Chat 1.2.0
 
 Home-Assistant-App (lokales Add-on), die nur relevante SDUI-Termine per WhatsApp sendet.
 Sie liest `sensor.sdui_termine`, merkt sich verarbeitete Termin-IDs in `/data/state.json`
@@ -7,10 +7,21 @@ und sendet jeden neuen relevanten Termin als einzelne WAHA-Nachricht.
 ## Testmodus
 
 - **Dry Run** aus: Produktivversand an den Termine-Chat.
-- **Dry Run** an, **Testversand an Fabian Herz** aus: nur Protokoll.
-- Beide Schalter an: echter Testversand ausschließlich an Fabian Herz.
+- **Dry Run** an, **Testversand an Testgruppe** aus: nur Protokoll.
+- Beide Schalter an: echter Testversand ausschließlich an den Test-Empfänger.
 
-Der Testversand-Schalter ist außerhalb des Dry Runs technisch wirkungslos.
+Test-Empfänger ist die **Test-Chat-ID** (z. B. eine WhatsApp-Testgruppe `…@g.us`);
+ist sie leer, gilt die Fabian-Herz-Chat-ID. Alles, was an den Test-Empfänger geht,
+beginnt mit „🧪 TEST“. Der Testversand-Schalter ist außerhalb des Dry Runs wirkungslos.
+
+## Testnachricht auf Knopfdruck
+
+Die App prüft alle 15 Sekunden den HA-Helfer aus **Test-Button** (Standard
+`input_button.termine_chat_testnachricht`). Jeder Druck sendet genau eine
+Testnachricht an den Test-Empfänger – auch im Produktivbetrieb, aber nie an den
+Termine-Chat. Inhalt ist der nächste anstehende relevante Termin im echten Format,
+sonst ein Beispieltermin. Die Versandhistorie bleibt unverändert; der erste nach
+einem Start gesehene Button-Zustand löst nichts aus.
 
 ## Termine erneut testen
 

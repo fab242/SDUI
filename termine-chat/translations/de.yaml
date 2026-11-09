@@ -17,10 +17,17 @@ configuration:
     name: Dry Run
     description: Protokolliert den Versand, ohne den Termine-Chat zu benachrichtigen.
   dry_run_send_to_fabian:
-    name: Testversand an Fabian Herz
-    description: Sendet im Dry Run echte Testnachrichten ausschließlich an Fabian Herz. Außerhalb des Dry Runs wirkungslos.
+    name: Testversand an Testgruppe
+    description: Sendet im Dry Run echte, mit „🧪 TEST“ gekennzeichnete Nachrichten ausschließlich an den Test-Empfänger. Außerhalb des Dry Runs wirkungslos.
   waha_fabian_chat_id:
     name: Fabian-Herz-Chat-ID
+    description: Ersatz-Test-Empfänger, falls keine Test-Chat-ID gesetzt ist.
+  waha_test_chat_id:
+    name: Test-Chat-ID
+    description: Test-Empfänger, z. B. eine WhatsApp-Testgruppe (…@g.us). Leer = Fabian-Herz-Chat-ID.
+  test_button_entity:
+    name: Test-Button (input_button)
+    description: Ein Druck auf diesen Helfer sendet sofort eine einzelne Testnachricht an den Test-Empfänger – nie an den Termine-Chat. Leer = aus.
   send_existing_on_first_run:
     name: Vorhandene Termine beim ersten Start senden
   resend_all_now:

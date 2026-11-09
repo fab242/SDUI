@@ -17,10 +17,17 @@ configuration:
     name: Dry Run
     description: Logs delivery without notifying the appointments chat.
   dry_run_send_to_fabian:
-    name: Send test to Fabian Herz
-    description: During Dry Run, sends real test messages only to Fabian Herz. Has no effect outside Dry Run.
+    name: Send test to test group
+    description: During Dry Run, sends real messages marked "🧪 TEST" only to the test recipient. Has no effect outside Dry Run.
   waha_fabian_chat_id:
     name: Fabian Herz chat ID
+    description: Fallback test recipient if no test chat ID is set.
+  waha_test_chat_id:
+    name: Test chat ID
+    description: Test recipient, e.g. a WhatsApp test group (…@g.us). Empty = Fabian Herz chat ID.
+  test_button_entity:
+    name: Test button (input_button)
+    description: Pressing this helper immediately sends a single test message to the test recipient, never to the appointments chat. Empty = off.
   send_existing_on_first_run:
     name: Send existing appointments on first start
   resend_all_now:
