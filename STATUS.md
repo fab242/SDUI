@@ -1,6 +1,14 @@
 # Projektstatus – SDUI
 
-**Stand: 2026-11-09**
+**Stand: 2026-11-15**
+
+## SDUI Welle 2b – Arbeitsbranch, noch nicht main
+
+- R3-Codeauftrag: verifizierte Live-Unterschiede von sdui-ha 1.0.13 in beiden Quellkopien übernommen; App-Kandidat 1.0.14.
+- Startpfad konsolidiert: Dockerfile kopiert bootstrap.py; Services-Skript ruft ausschließlich diesen Bootstrap auf.
+- 21 Offline-Tests bestanden (Python 3.9, Requests 2.32.3, synthetische Daten, Netzwerk gesperrt).
+- Nicht verifiziert: Container-Build/Python-3.12-Zielimage, HA-Start, externe SDUI-Schreibrouten, historische vollständige Build-Herkunft von 1.0.13. Docker ist in der Arbeitsumgebung nicht vorhanden.
+- Kein Merge, Release, Publish oder produktiver Eingriff. Details und Export-Prüfsummen: `sdui-ha/home-assistant-addon/README.md`.
 
 ## Bestätigt
 - Das bestehende Projekt-Repository ist `fab242/SDUI`.

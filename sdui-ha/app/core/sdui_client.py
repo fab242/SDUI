@@ -107,17 +107,66 @@ class SduiClient:
         if self._load_cache():
             return self._token  # type: ignore[return-value]
         return self.login()
-    def get(self, path: str, params: dict | None = None, retry: bool = True) -> Any:
+    def request(self, method: str, path: str, *, params: dict | None = None,
+                json_body: dict | None = None, retry: bool = True) -> requests.Response:
+        """Führt einen authentifizierten SDUI-Request aus.
+
+        Neben den Lesezugriffen braucht die Bridge damit auch kleine,
+        gezielte Schreibaktionen – derzeit ausschließlich das Markieren eines
+        geöffneten Chats als gelesen.
+        """
         headers = {"Authorization": f"Bearer {self._token_valid()}"}
         url = f"{API_BASE}/{path.lstrip('/')}"
-        resp = self.session.get(url, headers=headers, params=params, timeout=30)
+        resp = self.session.request(method, url, headers=headers, params=params,
+                                    json=json_body, timeout=30)
         if resp.status_code in (401, 403) and retry:
             log.info("Token für %s abgelaufen/ungültig, neuer Login", self.username)
             self._token = None
             self.cache_file.unlink(missing_ok=True)
-            return self.get(path, params, retry=False)
+            return self.request(method, path, params=params, json_body=json_body,
+                                retry=False)
+        return resp
+
+    def get(self, path: str, params: dict | None = None, retry: bool = True) -> Any:
+        resp = self.request("GET", path, params=params, retry=retry)
         resp.raise_for_status()
         return resp.json()
+
+    def mark_chat_read(self, chat_id: str) -> bool:
+        """Markiert einen geöffneten SDUI-Chat als gelesen.
+
+        Die SDUI-API wird je nach Schul-Instanz mit leicht unterschiedlichen
+        Routen betrieben. Es werden nur semantisch identische Endpunkte
+        probiert; unbekannte Routen (404/405) bleiben ohne Seiteneffekt.
+        """
+        log.info("Markiere Chat %s in SDUI als gelesen", chat_id)
+        candidates = (
+            ("POST", f"channels/chats/{chat_id}/read"),
+            ("PUT", f"channels/chats/{chat_id}/read"),
+            ("POST", f"channels/chats/{chat_id}/messages/read"),
+            ("PUT", f"channels/chats/{chat_id}/messages/read"),
+        )
+        for method, path in candidates:
+            try:
+                response = self.request(method, path, json_body={})
+            except requests.RequestException as err:
+                log.warning("Chat %s konnte nicht als gelesen markiert werden: %s",
+                            chat_id, err)
+                return False
+            if response.status_code in (200, 201, 202, 204):
+                log.info("Chat %s in SDUI als gelesen markiert (%s %s)",
+                         chat_id, method, path)
+                return True
+            if response.status_code in (404, 405):
+                log.info("SDUI-Lesestatus: %s %s -> HTTP %s (nächste Variante)",
+                         method, path, response.status_code)
+                continue
+            log.warning("SDUI-Lesestatus für Chat %s abgelehnt: %s %s -> HTTP %s",
+                        chat_id, method, path, response.status_code)
+            return False
+        log.warning("SDUI-Lesestatus für Chat %s nicht unterstützt (alle Routen 404/405)",
+                    chat_id)
+        return False
     def ensure_login(self) -> None:
         """Erzwingt einen gültigen Token, ohne von einem bestimmten
         Folge-Endpunkt abzuhängen. Wirft SduiAuthError bei Fehlschlag."""

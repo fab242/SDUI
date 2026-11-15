@@ -12,3 +12,68 @@ Lokales Home-Assistant-OS-Add-on für die bestehende SDUI-Bridge.
 
 Die Passwortfelder sind in der Oberfläche maskiert. SDUI-Token werden ausschließlich
 im persistenten Add-on-Datenordner `/data` gespeichert.
+
+## Kandidat 1.0.14 – Quellenabgleich
+
+Dieser Quellstand übernimmt die anhand von SHA-256 verifizierten Live-Exporte
+von 1.0.13. Er ist kein veröffentlichtes oder installiertes Update.
+
+Der vorhandene Services-Start ruft ausschließlich `/app/bootstrap.py` auf.
+Das Dockerfile kopiert diesen Bootstrap jetzt in das Image. Die Optionszuordnung
+liegt damit an einer Stelle; der Bootstrap startet anschließend `python -m app.main`.
+Das vorhandene Basisimage und dessen Init-/Services-Mechanismus bleiben bestehen.
+Der vollständige Container-Build und der Start auf HA sind noch zu verifizieren.
+
+### Bewusst erhaltenes Verhalten
+
+- `GET /chat/<account>/<id>` lädt den Chat und versucht danach, ihn bei SDUI als
+  gelesen zu markieren. Die Route ist somit nicht rein lesend und hat weiterhin
+  keine eigene Authentifizierung. Auch wiederholtes Laden kann Schreibaufrufe
+  auslösen. Diese Übernahme ergänzt weder neue Authentifizierung noch neue UI.
+- Die vier vorhandenen POST-/PUT-Kandidaten für den Lesestatus werden unverändert
+  übernommen. Die Offline-Tests belegen deren Reihenfolge und Fehlerbehandlung,
+  nicht die Gültigkeit der externen SDUI-Endpunkte oder deren Seiteneffektfreiheit.
+- InfoPoint publiziert zusätzlich den Sensor `<entity_prefix>_infopoint_status`.
+- `log_level` steuert das Logging; zusätzliche Zyklusmeldungen bleiben erhalten.
+- Die bereits im Git-Schema vorhandenen vier `classbook_*`-Optionen werden wie
+  im verifizierten Live-Bootstrap **nicht** als Umgebungsvariablen übergeben.
+  Ihre UI-Werte werden daher durch diesen Bootstrap nicht wirksam. Das ist eine
+  dokumentierte Kompatibilitätsgrenze, keine neu aktivierte Konfigurationsfunktion.
+
+### Herkunft und Grenzen
+
+Vergleichsbasis: `e04ff45cd6f97e072e1a006726558c8b76cb6aca`.
+Das laufende Image meldete Version 1.0.13, aber keinen Quellcommit.
+Der lokale HA-Quellordner meldete 1.0.8 und wich vom Container ab.
+Die historische Build-Herkunft von 1.0.13 bleibt unbekannt; die neue Übernahme
+wird durch ihren eigenen Git-Commit nachvollziehbar. Basisimages sind weiterhin
+Tag-basiert und transitive Python-Abhängigkeiten nicht vollständig gesperrt;
+ein reproduzierbarer oder signierter Release wird hier nicht behauptet.
+
+Verifizierte SHA-256 der übernommenen Container-Exporte:
+
+| Datei | SHA-256 |
+| --- | --- |
+| `bootstrap.py` | `89370248e86a69cf9bed2b86a044101675ade87a50a65c181483001ff11d36e7` |
+| `app/core/sdui_client.py` | `2be0fbe2034bc2192ea8942565e2bd013dc4f8c092e0d101df07520739b3ef81` |
+| `app/core/web_server.py` | `9ce3ded3feb10db349e00cfbcedfa919781fb8e9b484d9c51292bf56951edb03` |
+| `app/main.py` | `f6fed7a1c6a0ebfe5ee0de8d082b202f73f1bb4f68d89ecf92ff33d933015f78` |
+| `app/modules/grades.py` | `e162efe06799603f851d28645568c8f431b017711eef78393c2dba3b8384dbbc` |
+
+Die übrigen 14 Python-Quelldateien entsprechen funktional dem geprüften Git-Stand:
+12 bytegleich, Klassenbuch und Kalender nur mit zusätzlichem abschließendem
+Zeilenumbruch im Container. Diese zwei Formatabweichungen werden nicht übernommen.
+
+### Offline-Prüfung
+
+Aus der Repository-Wurzel, in einer isolierten Python-Umgebung mit `requests==2.32.3`:
+
+```bash
+python -m unittest discover -s sdui-ha/tests -v
+```
+
+21 Tests bestanden lokal mit Python 3.9 und Requests 2.32.3. HTTP-Transport und
+Verbindungsaufbau sind während der Tests gesperrt. Alle Daten sind synthetisch.
+Die Tests starten keinen HTTP-Server und führen weder Bootstrap-Exec noch echte
+HA-/SDUI-/InfoPoint-Anfragen aus. Ziel-Container nutzt Python 3.12; ein Test im
+Zielimage steht noch aus. Keine automatische CI/Veröffentlichung hinzugefügt.
