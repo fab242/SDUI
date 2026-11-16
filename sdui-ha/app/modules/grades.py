@@ -173,8 +173,19 @@ class GradesModule(Module):
                 **absences,
                 "zuletzt_aktualisiert": updated_at,
             })
+            ha.push(f"sensor.{settings.entity_prefix}_infopoint_status", "verbunden", {
+                "friendly_name": "InfoPoint Status",
+                "icon": "mdi:check-network-outline",
+                "letzte_pruefung": updated_at,
+                "fehler": "",
+            })
             log.info("InfoPoint: %d Fächer, %d Noten erkannt", len(subjects), grade_count)
         except Exception as err:
+            ha.push(f"sensor.{settings.entity_prefix}_infopoint_status", "fehler", {
+                "friendly_name": "InfoPoint Status",
+                "icon": "mdi:network-off-outline",
+                "fehler": str(err),
+            })
             ha.push(f"sensor.{settings.entity_prefix}_noten", "unverfuegbar", {
                 "friendly_name": "Noten",
                 "icon": "mdi:school-outline",

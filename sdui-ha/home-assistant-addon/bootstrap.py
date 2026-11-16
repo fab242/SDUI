@@ -35,10 +35,6 @@ mapping = {
     "INFOPOINT_ACCOUNT_SLUG": "infopoint_account_slug",
     "SDUI_NEWS_ACCOUNT_SLUG": "news_account_slug",
     "SDUI_NEWS_USER_ID": "news_user_id",
-    "SDUI_CLASSBOOK_ACCOUNT_SLUG": "classbook_account_slug",
-    "SDUI_CLASSBOOK_ID": "classbook_id",
-    "SDUI_CLASSBOOK_COURSE_IDS": "classbook_course_ids",
-    "SDUI_CLASSBOOK_LIMIT": "classbook_limit",
 }
 for environment, key in mapping.items():
     os.environ[environment] = option(options, key)
@@ -46,7 +42,10 @@ for environment, key in mapping.items():
 supervisor_token = os.environ.get("SUPERVISOR_TOKEN", "").strip()
 configured_token = option(options, "ha_token")
 
-# Der Supervisor-Token ist nur über den Supervisor-Proxy (/core) gültig.
+# Add-ons with homeassistant_api receive a Supervisor token.  This token is
+# valid at the Supervisor proxy (/core), not at Home Assistant Core directly.
+# A manually configured long-lived token remains a fallback for non-standard
+# installations.
 if supervisor_token:
     ha_url = "http://supervisor/core"
     ha_token = supervisor_token
@@ -70,5 +69,9 @@ os.environ.update({
 if not os.environ["HA_TOKEN"]:
     raise SystemExit("HA-Token fehlt. Bitte in der Add-on-Konfiguration eintragen.")
 
-print(f"HA-API: {ha_url}/api/ (Zugang: {token_source}; Token ist gesetzt)", flush=True)
+print(
+    f"HA-API: {ha_url}/api/ (Zugang: {token_source}; Token ist gesetzt)",
+    flush=True,
+)
+
 os.execvp("python", ["python", "-m", "app.main"])

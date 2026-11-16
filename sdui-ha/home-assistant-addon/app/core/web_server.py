@@ -206,6 +206,10 @@ def make_handler(clients: dict[str, tuple[Account, SduiClient]]):
                 messages = [normalize_message(m) for m in find_messages(payload)]
                 messages = [m for m in messages if not m["_system"]]
                 messages.sort(key=lambda m: m["_sort"], reverse=True)
+                # Ein bewusstes Öffnen im HA-Dashboard entspricht dem Öffnen
+                # des Chats in SDUI: erst erfolgreich laden, dann den
+                # Lesestatus an SDUI zurückschreiben.
+                client.mark_chat_read(chat_id)
                 log.info("Chat %s (%s) abgerufen: %d Nachrichten",
                          chat_id, account.name, len(messages))
                 self._respond(render_page(chat_id, messages))
