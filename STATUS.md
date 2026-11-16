@@ -1,14 +1,15 @@
 # Projektstatus – SDUI
 
-**Stand: 2026-11-15**
+**Stand: 2026-11-16**
 
-## SDUI Welle 2b – Arbeitsbranch, noch nicht main
+## SDUI Welle 2b – Quellenabgleich mit HA 1.0.13
 
-- R3-Codeauftrag: verifizierte Live-Unterschiede von sdui-ha 1.0.13 in beiden Quellkopien übernommen; App-Kandidat 1.0.14.
-- Startpfad konsolidiert: Dockerfile kopiert bootstrap.py; Services-Skript ruft ausschließlich diesen Bootstrap auf.
-- 21 Offline-Tests bestanden (Python 3.9, Requests 2.32.3, synthetische Daten, Netzwerk gesperrt).
-- Nicht verifiziert: Container-Build/Python-3.12-Zielimage, HA-Start, externe SDUI-Schreibrouten, historische vollständige Build-Herkunft von 1.0.13. Docker ist in der Arbeitsumgebung nicht vorhanden.
-- Kein Merge, Release, Publish oder produktiver Eingriff. Details und Export-Prüfsummen: `sdui-ha/home-assistant-addon/README.md`.
+- Maßgeblich ist der bestätigte installierte HA-Stand 1.0.13.
+- PR #10 wurde nach main gemergt (Merge-Commit `d0b9c1fc24aa638b8a085e0a2c0997d22afa9dbe`); die verifizierten Live-Quelldateien bleiben erhalten.
+- Dieser Korrekturbranch setzt die Versionsangabe auf 1.0.13 und bildet den belegten direkten Start `python /app/bootstrap.py` ab. Das zusätzliche Services-Skript entfällt.
+- Historisches Ergebnis aus PR #10: 21 Offline-Tests bestanden mit Python 3.9 und Requests 2.32.3. Der vorhandene Verpackungstest wurde an den direkten Start angepasst; keine neuen Testläufe oder Builds für diese Korrektur.
+- Die historische vollständige Build-Herkunft von 1.0.13 bleibt unbelegt. Der Quellenabgleich behauptet keine vollständige Image-Reproduktion.
+- Die Korrektur ist erst nach ihrem eigenen Merge main-Stand. Kein Release, Publish oder produktiver Eingriff; keine zusätzliche Build-/Installationsplanung.
 
 ## Bestätigt
 - Das bestehende Projekt-Repository ist `fab242/SDUI`.
