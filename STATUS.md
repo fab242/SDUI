@@ -2,13 +2,17 @@
 
 **Stand: 2026-11-17**
 
-## sdui-ha: Release-Werkzeuge P1 (Branch `feat/sdui-ha-release-tools`, noch nicht in main)
+## sdui-ha: Release-Workflows P2 (Branch `feat/sdui-ha-release-workflows`, noch nicht in main)
+
+- Neu `.github/workflows/sdui-ha-release.yml` (nur `workflow_dispatch` auf Tag `v<semver>`, OIDC nur im Job `sign`), `.github/workflows/release-checks.yml` (Check `release-tools` bei jedem Pull Request, ohne Pfadfilter), `requirements-release-signing.lock` (byteidentisch zur Vorlage), Workflow-Tests, `docs/RELEASE_SDUI_HA.md`. Offline-Tests: 77 Release-Tests (1 übersprungen: sigstore nur in den Signier-Jobs installiert) und 34 sdui-ha-Tests bestanden. Merge löst nichts aus; kein Tag, Release, keine Rulesets, kein HA-Eingriff.
+
+## sdui-ha: Release-Werkzeuge P1 (seit PR #14 in main, `8c84765`)
 
 - Neu im Repo-Wurzelverzeichnis `release_tools/` und `tests_release/`, abgeleitet aus spotify-flex (512b8d5): deterministisches Paket-ZIP aus den Git-Objekten (nur Dateien des Executor-Vertrags, Ordner `sdui-ha/home-assistant-addon/`), Manifest mit `target: ha_app`, Mindestversion HA 2026.11.0, Freigabe-/Signaturprüfung mit projektspezifischer Domäne und Zweck. Der gemeinsame Freigabeschlüssel bleibt derselbe (Fingerprint aus der Vorlage).
 - Version in `config.yaml` auf 1.0.14 (Release-Kandidat; Code unverändert, nur Paket/Basisimage). Nicht veröffentlicht, nicht installiert.
 - Offline-Tests: 57 Release-Tests und 34 sdui-ha-Tests bestanden. Kein Workflow, Tag, Release, Build oder HA-Eingriff.
 
-## sdui-ha: Paketvorbereitung U7k-1c (Branch `feat/sdui-ha-package`, noch nicht in main)
+## sdui-ha: Paketvorbereitung U7k-1c (seit PR #13 in main, `37f560a`)
 
 - `config.yaml` und `build.yaml` sind strikt JSON (gültiges YAML); `arch` nur `aarch64` und `amd64` (armv7 entfernt, vom Executor-Vertrag nicht zugelassen). Version bleibt 1.0.13.
 - `build.yaml` pinnt die HA-Basisimages per GHCR-Digest (`…-base-python:3.12-alpine3.20`, Digests am 17.11.2026 per `docker buildx imagetools inspect` ermittelt); `Dockerfile` nutzt `ARG BUILD_FROM` / `FROM ${BUILD_FROM}`. Das Basisimage ändert sich damit gegenüber dem laufenden 1.0.13 (`python:3.12-alpine`); die Lauffähigkeit mit `init: false` ist erst im HA-Pilot belegt.

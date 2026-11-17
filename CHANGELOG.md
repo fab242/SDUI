@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- sdui-ha: Release-Workflows `sdui-ha-release.yml` (nur manuell auf Tag) und `release-checks.yml`, Signier-Lock, Workflow-Tests, Doku `docs/RELEASE_SDUI_HA.md`. Kein Tag, kein Release.
+
 - sdui-ha: Release-Werkzeuge (`release_tools/`, `tests_release/`) für signierte Releases (`ha_app`); Version 1.0.14 als Release-Kandidat in `config.yaml`. Kein Workflow, kein Release, kein HA-Update.
 
 - sdui-ha: Paketvorbereitung – `config.yaml`/`build.yaml` als strikt JSON, `armv7` entfernt, Basisimages per Digest gepinnt, Dockerfile mit `BUILD_FROM`, neues Offline-Skript `tools/build_package.py` (deterministisches ZIP, Digests) samt Tests. Kein Release, kein HA-Update.
