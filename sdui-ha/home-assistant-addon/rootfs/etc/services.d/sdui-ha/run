@@ -1,5 +1,0 @@
-#!/usr/bin/with-contenv bash
-set -e
-
-# Single options-to-environment mapping, matching the verified live start.
-exec python /app/bootstrap.py

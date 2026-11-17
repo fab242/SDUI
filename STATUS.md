@@ -1,14 +1,17 @@
 # Projektstatus – SDUI
 
-**Stand: 2026-11-15**
+**Stand: 2026-11-17**
 
-## SDUI Welle 2b – Arbeitsbranch, noch nicht main
+## SDUI Welle 2b – Quellenabgleich mit HA 1.0.13
 
-- R3-Codeauftrag: verifizierte Live-Unterschiede von sdui-ha 1.0.13 in beiden Quellkopien übernommen; App-Kandidat 1.0.14.
-- Startpfad konsolidiert: Dockerfile kopiert bootstrap.py; Services-Skript ruft ausschließlich diesen Bootstrap auf.
-- 21 Offline-Tests bestanden (Python 3.9, Requests 2.32.3, synthetische Daten, Netzwerk gesperrt).
-- Nicht verifiziert: Container-Build/Python-3.12-Zielimage, HA-Start, externe SDUI-Schreibrouten, historische vollständige Build-Herkunft von 1.0.13. Docker ist in der Arbeitsumgebung nicht vorhanden.
-- Kein Merge, Release, Publish oder produktiver Eingriff. Details und Export-Prüfsummen: `sdui-ha/home-assistant-addon/README.md`.
+- Maßgeblich ist der bestätigte installierte HA-Stand 1.0.13.
+- PR #10 wurde nach main gemergt (Merge-Commit `d0b9c1fc24aa638b8a085e0a2c0997d22afa9dbe`); die verifizierten Live-Quelldateien bleiben erhalten.
+- Dieser Korrekturbranch setzt die Versionsangabe auf 1.0.13 und übernimmt `Dockerfile` und `config.yaml` bytegleich aus dem laufenden Quellordner `/addons/local/sdui_ha` (Prüfsummenvergleich 17.11.2026, Host `aarch64`). App-Code, `bootstrap.py` und `build.yaml` sind dort gleich wie im Repo; das Services-Skript wird im Image nicht verwendet und bleibt entfernt.
+- Auf dem HA-Host liegen zwei identische Ordner mit dem Slug `sdui_ha` (`/addons/local/sdui_ha`, `/addons/local/sdui-ha`) und eine veraltete Kopie 1.0.8 in `/addons/sdui-ha`; `auto_update` der App ist eingeschaltet. Aufräumen und Abschalten sind eigene, freizugebende Aufgaben.
+- Historisches Ergebnis aus PR #10: 21 Offline-Tests bestanden mit Python 3.9 und Requests 2.32.3. Der Verpackungstest wurde an das Live-Dockerfile angepasst; Offline-Testlauf am 17.11.2026 siehe unten.
+- Offline-Testlauf 17.11.2026 (`test_live_reconciliation.py`, Netz gesperrt): 21 Tests bestanden. Kein Container-Build.
+- Die historische vollständige Build-Herkunft von 1.0.13 bleibt unbelegt. Der Quellenabgleich behauptet keine vollständige Image-Reproduktion; das Basisimage `python:3.12-alpine` ist ohne Digest.
+- Die Korrektur ist erst nach ihrem eigenen Merge main-Stand. Kein Release, Publish oder produktiver Eingriff; keine zusätzliche Build-/Installationsplanung.
 
 ## Bestätigt
 - Das bestehende Projekt-Repository ist `fab242/SDUI`.

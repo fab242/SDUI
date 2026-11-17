@@ -2,10 +2,10 @@
 
 ## Welle 2b – sdui-ha
 
-- [ ] R3-Code-PR prüfen; kein Merge im aktuellen Auftrag.
-- [ ] Kandidatenimage mit Python 3.12 in geeigneter isolierter Umgebung bauen und Services-/Bootstrap-Start ohne echte Zugangsdaten testen.
-- [ ] Danach Merge separat entscheiden; Release-Vertrag, Signierung und HA-Auslieferung separat planen/freigeben.
-- [ ] Vor HA-Installation Rückkehrweg aus aktuellem Image und App-Daten prüfen. Historische Herkunft von 1.0.13 bleibt offen.
+- [ ] Korrektur-PR für die Abbildung des laufenden HA-Stands 1.0.13 prüfen; Merge separat entscheiden.
+- [ ] Eigener PR: personenbezogene Standardwerte (`config.yaml`, feste IDs in `cloud.py`) entfernen.
+- [ ] HA-Host (eigene Freigabe): doppelten Ordner `/addons/local/sdui-ha` und alte Kopie `/addons/sdui-ha` klären, `auto_update` der App ausschalten.
+- Für diesen Quellenabgleich sind keine weiteren Testläufe, Builds, Releases oder HA-Installationen beauftragt.
 
 ## Bisherige Aufgaben
 

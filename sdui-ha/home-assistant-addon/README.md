@@ -4,7 +4,7 @@ Lokales Home-Assistant-OS-Add-on für die bestehende SDUI-Bridge.
 
 ## Installation
 
-1. Den Ordner `sdui-ha` nach `/addons/sdui-ha` auf dem Home-Assistant-Server kopieren.
+1. Den Ordner `sdui-ha` als `sdui_ha` in den lokalen App-Ordner des Home-Assistant-Servers kopieren (auf dem Server `/addons/local/sdui_ha`; nur ein Ordner mit diesem Slug).
 2. In Home Assistant: **Einstellungen → Add-ons → Add-on-Shop → Neu laden**.
 3. **SDUI Home Assistant Bridge** installieren.
 4. Unter **Konfiguration** die Zugangsdaten und die Stundenplan-ID eintragen.
@@ -13,16 +13,24 @@ Lokales Home-Assistant-OS-Add-on für die bestehende SDUI-Bridge.
 Die Passwortfelder sind in der Oberfläche maskiert. SDUI-Token werden ausschließlich
 im persistenten Add-on-Datenordner `/data` gespeichert.
 
-## Kandidat 1.0.14 – Quellenabgleich
+## Installierter Stand 1.0.13 – Quellenabgleich
 
-Dieser Quellstand übernimmt die anhand von SHA-256 verifizierten Live-Exporte
-von 1.0.13. Er ist kein veröffentlichtes oder installiertes Update.
+Maßgeblich ist der bestätigte, in HA installierte Stand 1.0.13. Das Repository
+bildet dessen verifizierte Quellen und den beobachteten Startbefehl ab;
+dieser Abgleich ist kein neues Update.
 
-Der vorhandene Services-Start ruft ausschließlich `/app/bootstrap.py` auf.
-Das Dockerfile kopiert diesen Bootstrap jetzt in das Image. Die Optionszuordnung
-liegt damit an einer Stelle; der Bootstrap startet anschließend `python -m app.main`.
-Das vorhandene Basisimage und dessen Init-/Services-Mechanismus bleiben bestehen.
-Der vollständige Container-Build und der Start auf HA sind noch zu verifizieren.
+Das Dockerfile entspricht dem Quellordner des laufenden Stands (17.11.2026, per Prüfsumme
+verglichen): Basisimage `python:3.12-alpine` mit `tzdata`, Kopie von `app` und
+`bootstrap.py`, Start `python /app/bootstrap.py`. Ein Services-Skript wird im Image nicht
+verwendet. Der Bootstrap startet anschließend `python -m app.main`. Das Basisimage ist ein
+Tag ohne Digest; ein Rebuild kann deshalb ein anderes Image ergeben. Dies ist eine Abbildung
+des Quellordners, keine Rekonstruktion des historischen Images.
+
+Das Optionsschema enthält keine `classbook_*`-Optionen, wie im laufenden Stand.
+
+Auf dem Home-Assistant-Server liegen aktuell zwei identische Ordner mit dem Slug `sdui_ha`
+(`/addons/local/sdui_ha` und `/addons/local/sdui-ha`) sowie eine veraltete Kopie 1.0.8 in
+`/addons/sdui-ha`. Das Aufräumen ist eine eigene Aufgabe.
 
 ### Bewusst erhaltenes Verhalten
 
@@ -64,7 +72,7 @@ Die übrigen 14 Python-Quelldateien entsprechen funktional dem geprüften Git-St
 12 bytegleich, Klassenbuch und Kalender nur mit zusätzlichem abschließendem
 Zeilenumbruch im Container. Diese zwei Formatabweichungen werden nicht übernommen.
 
-### Offline-Prüfung
+### Bereits dokumentierte Offline-Prüfung (PR #10)
 
 Aus der Repository-Wurzel, in einer isolierten Python-Umgebung mit `requests==2.32.3`:
 
@@ -72,8 +80,10 @@ Aus der Repository-Wurzel, in einer isolierten Python-Umgebung mit `requests==2.
 python -m unittest discover -s sdui-ha/tests -v
 ```
 
-21 Tests bestanden lokal mit Python 3.9 und Requests 2.32.3. HTTP-Transport und
+Im Stand von PR #10 bestanden 21 Tests lokal mit Python 3.9 und Requests 2.32.3. HTTP-Transport und
 Verbindungsaufbau sind während der Tests gesperrt. Alle Daten sind synthetisch.
 Die Tests starten keinen HTTP-Server und führen weder Bootstrap-Exec noch echte
-HA-/SDUI-/InfoPoint-Anfragen aus. Ziel-Container nutzt Python 3.12; ein Test im
-Zielimage steht noch aus. Keine automatische CI/Veröffentlichung hinzugefügt.
+HA-/SDUI-/InfoPoint-Anfragen aus. Der vorhandene Verpackungstest wurde auf den
+direkten Docker-Start angepasst. Für diese Korrektur wurden keine Tests erneut
+ausgeführt und kein Image gebaut. Zusätzliche Build-, Release- oder
+Installationsaufgaben gehören nicht zum Quellenabgleich.

@@ -224,10 +224,11 @@ class PackagingTests(OfflineCase):
         addon = ROOT / 'home-assistant-addon'
         dockerfile = (addon / 'Dockerfile').read_text()
         self.assertIn('COPY bootstrap.py /app/bootstrap.py', dockerfile)
-        self.assertIn('COPY rootfs /', dockerfile)
-        run = (addon / 'rootfs/etc/services.d/sdui-ha/run').read_text()
-        self.assertIn('exec python /app/bootstrap.py', run)
-        self.assertNotIn('bashio::config', run)
+        self.assertIn('FROM python:3.12-alpine', dockerfile)
+        self.assertNotIn('ENTRYPOINT', dockerfile)
+        self.assertIn('CMD ["python", "/app/bootstrap.py"]', dockerfile)
+        self.assertNotIn('COPY rootfs /', dockerfile)
+        self.assertFalse((addon / 'rootfs/etc/services.d/sdui-ha/run').exists())
 
     def test_log_level_and_fallback(self):
         for requested, expected in [('DEBUG', 10), ('invalid', 20)]:
