@@ -1,6 +1,6 @@
 # Signierter Release sdui-ha (Release Contract v1)
 
-Stand 2026-11-17: Werkzeuge, Workflows und Schutz sind eingerichtet (Ruleset `release-tags` mit Deploy-Key-Bypass, Ruleset `main-protection` mit Pflicht-Check `release-tools`); es gibt **noch keinen Release-Tag und keinen Release**. Nächster Schritt ist der erste Lauf `v1.0.14` mit eigener Freigabe je Schritt.
+Stand 2026-11-17: Werkzeuge, Workflows und Schutz sind eingerichtet (Ruleset `release-tags` mit Deploy-Key-Bypass, Ruleset `main-protection` mit Pflicht-Check `release-tools`); erster signierter Release **`v1.0.14`** ist veröffentlicht (Workflow-Lauf #1, Assets ZIP, `release-manifest.json`, `release-manifest.sigstore.json`). Installation in Home Assistant ist ein eigener Schritt.
 
 Herkunft: abgeleitet aus `fab242/spotify-flex` (512b8d5), dort aus `fab242/Delivery`. Angepasst wurden Repository, Paketquelle, Zielart (`ha_app`), Dateinamen, Freigabe-Domäne und Zweck. Signatur- und Freigabeprüfung sind unverändert.
 
