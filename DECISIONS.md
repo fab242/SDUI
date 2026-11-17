@@ -18,5 +18,11 @@ Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergän
 ## 2026-11-16 – HA ist der maßgebliche Stand
 
 - GitHub bildet die bestätigten Quellen und den beobachteten Start des installierten Standes 1.0.13 ab; keine neue Kandidatenversion.
-- Direkter Containerstart über `python /app/bootstrap.py` ohne Entrypoint; der zusätzliche Services-Start entfällt. Das historische vollständige Build-Rezept bleibt unbekannt.
+- Direkter Containerstart über `python /app/bootstrap.py`; der zusätzliche Services-Start entfällt. Das historische vollständige Build-Rezept bleibt unbekannt.
+
+## 2026-11-17 – Dockerfile und Optionen aus dem laufenden Quellordner
+
+- Maßgeblich ist der Quellordner `/addons/local/sdui_ha` (nicht `/addons/sdui-ha`, das ist 1.0.8). `Dockerfile` und `config.yaml` werden bytegleich übernommen: Basisimage `python:3.12-alpine` mit `tzdata`, kein `ENTRYPOINT []`, keine `classbook_*`-Optionen.
+- Personenbezogene Standardwerte (`config.yaml`, feste IDs in `cloud.py`) bleiben in diesem PR unverändert und werden in einem eigenen PR entfernt.
+- Digest-Pinnung des Basisimages und Paketierung folgen im Release-Umfang, nicht hier.
 - Bestehendes Funktionsverhalten bleibt erhalten. Zusätzliche Build-, Release- und Installationsaufgaben entfallen für diesen Auftrag; keine neuen Testläufe. Bereits belegte Ergebnisse bleiben als historische Ergebnisse dokumentiert.

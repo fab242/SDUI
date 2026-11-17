@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- sdui-ha: Quellenabgleich mit dem maßgeblichen HA-Stand 1.0.13. Die in PR #10 übernommenen Live-Funktionen bleiben erhalten; Kandidatenversion 1.0.14 und zusätzlicher Services-Start werden korrigiert. Direkter Start über `python /app/bootstrap.py`; kein neues Release oder HA-Update. Bisherige Testergebnisse und Herkunftsgrenzen bleiben dokumentiert.
+- sdui-ha: Quellenabgleich mit dem maßgeblichen HA-Stand 1.0.13. Die in PR #10 übernommenen Live-Funktionen bleiben erhalten; Kandidatenversion 1.0.14 und zusätzlicher Services-Start werden korrigiert. `Dockerfile` und `config.yaml` bytegleich aus dem laufenden Quellordner übernommen (Direkter Start über `python /app/bootstrap.py`, keine `classbook_*`-Optionen); kein neues Release oder HA-Update. Bisherige Testergebnisse und Herkunftsgrenzen bleiben dokumentiert.
 
 - termine-chat 1.2.0: Testmodus mit eigenem Test-Empfänger (z. B. Testgruppe, Rückfall auf die bisherige Chat-ID), „🧪 TEST“-Kennzeichnung aller Testnachrichten und einzelne Testnachricht per HA-Button (`input_button`), ohne Einfluss auf die Versandhistorie. Erster Lauf wird nur noch an fehlender Versandhistorie erkannt.
 - termine-chat: Quellcode der produktiven Home-Assistant-App übernommen (Version 1.1.3, inklusive Statussensor und einmaligem Neuversand) und die vollständige Historienkorrektur eingearbeitet. Die veraltete Unraid-Docker-Variante mit fehlerhaftem Relevanzfilter wurde entfernt.

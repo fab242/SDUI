@@ -4,7 +4,7 @@ Lokales Home-Assistant-OS-Add-on für die bestehende SDUI-Bridge.
 
 ## Installation
 
-1. Den Ordner `sdui-ha` nach `/addons/sdui-ha` auf dem Home-Assistant-Server kopieren.
+1. Den Ordner `sdui-ha` als `sdui_ha` in den lokalen App-Ordner des Home-Assistant-Servers kopieren (auf dem Server `/addons/local/sdui_ha`; nur ein Ordner mit diesem Slug).
 2. In Home Assistant: **Einstellungen → Add-ons → Add-on-Shop → Neu laden**.
 3. **SDUI Home Assistant Bridge** installieren.
 4. Unter **Konfiguration** die Zugangsdaten und die Stundenplan-ID eintragen.
@@ -19,13 +19,18 @@ Maßgeblich ist der bestätigte, in HA installierte Stand 1.0.13. Das Repository
 bildet dessen verifizierte Quellen und den beobachteten Startbefehl ab;
 dieser Abgleich ist kein neues Update.
 
-Der Container wurde mit `Entrypoint=null`, `Cmd=["python","/app/bootstrap.py"]`
-und `WorkingDir="/app"` ausgelesen. Das Dockerfile kopiert den unveränderten
-Bootstrap und setzt den direkten Startbefehl; ein geerbter Entrypoint wird
-mit `ENTRYPOINT []` aufgehoben. Das zusätzliche Services-Skript entfällt.
-Der Bootstrap startet anschließend `python -m app.main`.
-Das ist eine Abbildung des belegten Startbefehls, keine Rekonstruktion des
-historischen Dockerfiles oder des vollständigen Images.
+Das Dockerfile entspricht dem Quellordner des laufenden Stands (17.11.2026, per Prüfsumme
+verglichen): Basisimage `python:3.12-alpine` mit `tzdata`, Kopie von `app` und
+`bootstrap.py`, Start `python /app/bootstrap.py`. Ein Services-Skript wird im Image nicht
+verwendet. Der Bootstrap startet anschließend `python -m app.main`. Das Basisimage ist ein
+Tag ohne Digest; ein Rebuild kann deshalb ein anderes Image ergeben. Dies ist eine Abbildung
+des Quellordners, keine Rekonstruktion des historischen Images.
+
+Das Optionsschema enthält keine `classbook_*`-Optionen, wie im laufenden Stand.
+
+Auf dem Home-Assistant-Server liegen aktuell zwei identische Ordner mit dem Slug `sdui_ha`
+(`/addons/local/sdui_ha` und `/addons/local/sdui-ha`) sowie eine veraltete Kopie 1.0.8 in
+`/addons/sdui-ha`. Das Aufräumen ist eine eigene Aufgabe.
 
 ### Bewusst erhaltenes Verhalten
 

@@ -224,7 +224,8 @@ class PackagingTests(OfflineCase):
         addon = ROOT / 'home-assistant-addon'
         dockerfile = (addon / 'Dockerfile').read_text()
         self.assertIn('COPY bootstrap.py /app/bootstrap.py', dockerfile)
-        self.assertIn('ENTRYPOINT []', dockerfile)
+        self.assertIn('FROM python:3.12-alpine', dockerfile)
+        self.assertNotIn('ENTRYPOINT', dockerfile)
         self.assertIn('CMD ["python", "/app/bootstrap.py"]', dockerfile)
         self.assertNotIn('COPY rootfs /', dockerfile)
         self.assertFalse((addon / 'rootfs/etc/services.d/sdui-ha/run').exists())

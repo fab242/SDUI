@@ -1,11 +1,10 @@
-ARG BUILD_FROM
-FROM $BUILD_FROM
+FROM python:3.12-alpine
 
-RUN pip install --no-cache-dir requests==2.32.3
+RUN apk add --no-cache tzdata \
+    && pip install --no-cache-dir requests==2.32.3
 
 WORKDIR /app
 COPY app /app/app
 COPY bootstrap.py /app/bootstrap.py
-# Match the observed HA container: no entrypoint, direct bootstrap command.
-ENTRYPOINT []
+
 CMD ["python", "/app/bootstrap.py"]

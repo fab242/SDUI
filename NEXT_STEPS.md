@@ -2,7 +2,9 @@
 
 ## Welle 2b – sdui-ha
 
-- [ ] Korrektur-PR für die Abbildung des bestätigten HA-Stands 1.0.13 prüfen; Merge separat entscheiden.
+- [ ] Korrektur-PR für die Abbildung des laufenden HA-Stands 1.0.13 prüfen; Merge separat entscheiden.
+- [ ] Eigener PR: personenbezogene Standardwerte (`config.yaml`, feste IDs in `cloud.py`) entfernen.
+- [ ] HA-Host (eigene Freigabe): doppelten Ordner `/addons/local/sdui-ha` und alte Kopie `/addons/sdui-ha` klären, `auto_update` der App ausschalten.
 - Für diesen Quellenabgleich sind keine weiteren Testläufe, Builds, Releases oder HA-Installationen beauftragt.
 
 ## Bisherige Aufgaben
