@@ -2,9 +2,9 @@
 
 ## Welle 2b – sdui-ha
 
-- [ ] PR „Release-Workflows P2“ prüfen; Merge separat. Danach P3 (Owner im Browser): Rulesets `release-tags`/`main-protection`, Variable `R`, Deploy-Key, Actions-Einstellungen prüfen; dann P4 Probelauf.
-
-- [ ] PR „Paketvorbereitung U7k-1c“ prüfen; Merge separat. Danach U7k-2 (Release-Workflow, R3, eigene Freigabe).
+- [x] Release-Werkzeuge, Workflows und Paketvorbereitung sind in main (PR #13–#15); Schutz P3 ist eingerichtet (Rulesets, Deploy-Key, Tag-Probe).
+- [ ] P4: Release-Lauf `v1.0.14` (Tag per Deploy-Key, Draft-Release mit ZIP, Probe `--dry-run`, Freigabe, Lauf, Veröffentlichung); jeder Schritt eigene Freigabe, öffentlicher Sigstore-Eintrag nur mit gesonderter Zustimmung.
+- [ ] Danach Bridge-/Planer-Eintrag und Coordinator (U7k-3/U7k-4), erst dann Installation (HA-Live, eigene Freigabe).
 - [ ] Pilot: Lauffähigkeit auf HA-Basisimage (`init: false`) mit HA-Backup und Rollback auf 1.0.13 belegen (HA-Live, eigene Freigabe).
 
 - [ ] Korrektur-PR für die Abbildung des laufenden HA-Stands 1.0.13 prüfen; Merge separat entscheiden.
