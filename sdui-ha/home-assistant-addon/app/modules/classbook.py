@@ -181,7 +181,7 @@ def _course_ids(account: Account, client: SduiClient) -> list[str]:
         log.exception("%s: Kurs-IDs konnten nicht automatisch ermittelt werden", account.name)
 
     if not discovered:
-        legacy = os.getenv("SDUI_CLASSBOOK_FALLBACK_COURSE_ID", "3588724").strip()
+        legacy = os.getenv("SDUI_CLASSBOOK_FALLBACK_COURSE_ID", "").strip()
         if legacy:
             log.warning(
                 "%s: keine Kurs-IDs im Stundenplan; verwende bekannten Kurs %s als Rueckfall",
@@ -229,7 +229,10 @@ class ClassbookModule(Module):
         if account_slug and account.slug != account_slug:
             return
 
-        classbook_id = os.getenv("SDUI_CLASSBOOK_ID", "18711").strip()
+        classbook_id = os.getenv("SDUI_CLASSBOOK_ID", "").strip()
+        if not classbook_id:
+            log.warning("%s: keine Klassenbuch-ID konfiguriert; Modul übersprungen", account.name)
+            return
         limit = max(1, min(100, int(os.getenv("SDUI_CLASSBOOK_LIMIT", "50"))))
         course_ids = _course_ids(account, client)
         if not course_ids:

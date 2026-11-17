@@ -2,6 +2,12 @@
 
 **Stand: 2026-11-17**
 
+## sdui-ha: personenbezogene Standardwerte entfernt (Branch `fix/sdui-ha-personal-defaults`)
+
+- Schul-Slink, Namen und feste IDs (Cloud, Nutzer, Klassenbuch, Rückfall-Kurs) stehen nicht mehr im Code und in den Standardwerten von `config.yaml`. Sie kommen aus neuen optionalen App-Optionen (`classbook_id`, `classbook_fallback_course_id`, `kind_cloud_id`, `adult_cloud_id`, `kind_user_id`, `adult_user_id`), die `bootstrap.py` durchreicht.
+- Ohne `classbook_id` wird das Klassenbuch-Modul mit Warnung übersprungen. **Vor einem Update der laufenden App müssen die Werte in den HA-App-Optionen eingetragen werden**, sonst fällt der Klassenbuch-Sensor aus (der laufende Stand 1.0.13 nutzt die fest eingebauten Werte).
+- Offline-Testlauf 17.11.2026: 24 Tests bestanden. Kein Build, Release oder HA-Eingriff. Die Werte bleiben in der Git-Historie des privaten Repos.
+
 ## SDUI Welle 2b – Quellenabgleich mit HA 1.0.13
 
 - Maßgeblich ist der bestätigte installierte HA-Stand 1.0.13.

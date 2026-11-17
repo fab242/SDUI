@@ -10,17 +10,16 @@ from app.core.ha_client import HaClient
 from app.core.sdui_client import SduiClient
 from app.modules.base import Module
 
-DEFAULT_IDS = {"kind": "4100714", "erwachsener": "14716745"}
-# Die SDUI-API liefert /users/me nicht in jeder Mandantenvariante. Diese
-# Benutzer-IDs stammen aus den bereits synchronisierten Kanal-Pivots und
-# können bei Bedarf per Umgebungsvariable überschrieben werden.
-DEFAULT_USER_IDS = {"kind": "4490565", "erwachsener": "4490566"}
+# Die SDUI-API liefert /users/me nicht in jeder Mandantenvariante. Optionale
+# Rückfall-IDs kommen aus den App-Optionen (Umgebungsvariablen), nie aus dem Code.
 
 class CloudModule(Module):
     key = "cloud"
     def run(self, account: Account, client: SduiClient, ha: HaClient, settings: Settings) -> None:
         key = "SDUI_CLOUD_" + account.slug.upper() + "_ID"
-        fallback_cloud_id = os.getenv(key, DEFAULT_IDS.get(account.role, "")).strip()
+        fallback_cloud_id = os.getenv(
+            key, os.getenv("SDUI_CLOUD_FALLBACK_" + account.role.upper() + "_ID", "")
+        ).strip()
         # Die SDUI-Cloud ist pro Gruppenkanal angelegt. Zuerst alle Kanäle
         # lesen; die feste Cloud-ID dient nur noch als kompatibler Fallback.
         def channel_list(payload):
@@ -46,7 +45,7 @@ class CloudModule(Module):
             except Exception:
                 pass
         if not user_id:
-            user_id = DEFAULT_USER_IDS.get(account.role, "")
+            user_id = os.getenv("SDUI_USER_FALLBACK_" + account.role.upper() + "_ID", "").strip()
         candidates = []
         if user_id:
             candidates.append("users/" + user_id + "/channels")

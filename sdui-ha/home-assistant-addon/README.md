@@ -26,7 +26,7 @@ verwendet. Der Bootstrap startet anschließend `python -m app.main`. Das Basisim
 Tag ohne Digest; ein Rebuild kann deshalb ein anderes Image ergeben. Dies ist eine Abbildung
 des Quellordners, keine Rekonstruktion des historischen Images.
 
-Das Optionsschema enthält keine `classbook_*`-Optionen, wie im laufenden Stand.
+Das Optionsschema des laufenden Stands enthält keine `classbook_*`-Optionen. In diesen Quellen gibt es optionale ID-Optionen (`classbook_id`, `classbook_fallback_course_id`, `kind_cloud_id`, `adult_cloud_id`, `kind_user_id`, `adult_user_id`); ohne `classbook_id` bleibt das Klassenbuch-Modul aus. Die Werte gehören nur in die HA-App-Optionen, nie ins Repository.
 
 Auf dem Home-Assistant-Server liegen aktuell zwei identische Ordner mit dem Slug `sdui_ha`
 (`/addons/local/sdui_ha` und `/addons/local/sdui-ha`) sowie eine veraltete Kopie 1.0.8 in

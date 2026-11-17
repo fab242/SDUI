@@ -15,18 +15,18 @@ homeassistant_api: true
 ports:
   8099/tcp: 8109
 options:
-  slink: evangelische-gemeinschaftsschule-erfurt
+  slink: ""
   interval: 900
   days_ahead: 7
   entity_prefix: sdui_test
   log_level: info
   ha_url: http://homeassistant:8123
   ha_token: ""
-  kind_name: Kjell Herz
+  kind_name: ""
   kind_username: ""
   kind_password: ""
   kind_timetable_id: ""
-  adult_name: Fabian Herz
+  adult_name: ""
   adult_username: ""
   adult_password: ""
   infopoint_url: ""
@@ -35,6 +35,12 @@ options:
   infopoint_account_slug: ""
   news_account_slug: ""
   news_user_id: ""
+  classbook_id: ""
+  classbook_fallback_course_id: ""
+  kind_cloud_id: ""
+  adult_cloud_id: ""
+  kind_user_id: ""
+  adult_user_id: ""
 schema:
   slink: str
   interval: int(60,3600)
@@ -56,3 +62,9 @@ schema:
   infopoint_account_slug: str?
   news_account_slug: str?
   news_user_id: str?
+  classbook_id: str?
+  classbook_fallback_course_id: str?
+  kind_cloud_id: str?
+  adult_cloud_id: str?
+  kind_user_id: str?
+  adult_user_id: str?

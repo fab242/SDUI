@@ -185,7 +185,7 @@ class BootstrapTests(OfflineCase):
             execute.assert_called_once_with('python', ['python', '-m', 'app.main'])
             return result
 
-    def test_supervisor_priority_and_live_classbook_behavior(self):
+    def test_supervisor_priority_and_classbook_option(self):
         env = self.run_bootstrap({'ha_token': 'synthetic-manual', 'entity_prefix': 'test',
                                   'log_level': 'debug', 'classbook_id': 'synthetic'},
                                  {'SUPERVISOR_TOKEN': 'synthetic-supervisor'})
@@ -193,9 +193,20 @@ class BootstrapTests(OfflineCase):
         self.assertEqual(env['HA_TOKEN'], 'synthetic-supervisor')
         self.assertEqual(env['SDUI_ENTITY_PREFIX'], 'test')
         self.assertEqual(env['SDUI_LOG_LEVEL'], 'debug')
-        self.assertFalse(any(k.startswith('SDUI_CLASSBOOK_') for k in env))
+        self.assertEqual(env['SDUI_CLASSBOOK_ID'], 'synthetic')
         self.assertEqual(env['ACCOUNT_1_ROLE'], 'kind')
         self.assertEqual(env['ACCOUNT_2_ROLE'], 'erwachsener')
+
+    def test_identifier_options_are_passed_through(self):
+        env = self.run_bootstrap({'ha_token': 'synthetic', 'classbook_id': 'cb', 'classbook_fallback_course_id': 'co',
+                                  'kind_cloud_id': 'kc', 'adult_cloud_id': 'ac',
+                                  'kind_user_id': 'ku', 'adult_user_id': 'au'})
+        self.assertEqual(env['SDUI_CLASSBOOK_ID'], 'cb')
+        self.assertEqual(env['SDUI_CLASSBOOK_FALLBACK_COURSE_ID'], 'co')
+        self.assertEqual(env['SDUI_CLOUD_FALLBACK_KIND_ID'], 'kc')
+        self.assertEqual(env['SDUI_CLOUD_FALLBACK_ERWACHSENER_ID'], 'ac')
+        self.assertEqual(env['SDUI_USER_FALLBACK_KIND_ID'], 'ku')
+        self.assertEqual(env['SDUI_USER_FALLBACK_ERWACHSENER_ID'], 'au')
 
     def test_manual_fallback(self):
         env = self.run_bootstrap({'ha_token': 'synthetic', 'ha_url': 'http://example.invalid'})
@@ -211,6 +222,27 @@ class BootstrapTests(OfflineCase):
             with self.assertRaisesRegex(SystemExit, 'Konfiguration fehlt'):
                 runpy.run_path(str(ROOT / 'home-assistant-addon/bootstrap.py'))
             execute.assert_not_called()
+
+
+class PersonalDefaultsTests(OfflineCase):
+    def test_no_numeric_identifiers_or_personal_defaults_in_sources(self):
+        import re
+        addon = ROOT / 'home-assistant-addon'
+        for path in list((ROOT / 'app').rglob('*.py')) + list((addon / 'app').rglob('*.py')) + [addon / 'bootstrap.py']:
+            self.assertEqual(re.findall(r'["\'][0-9]{5,}["\']', path.read_text(encoding='utf-8')), [], str(path))
+        options = (addon / 'config.yaml').read_text(encoding='utf-8').split('schema:')[0]
+        for key in ('slink', 'kind_name', 'adult_name', 'classbook_id', 'kind_cloud_id', 'adult_cloud_id',
+                    'kind_user_id', 'adult_user_id', 'classbook_fallback_course_id'):
+            self.assertRegex(options, r'(?m)^  %s: ""$' % key)
+
+    def test_classbook_without_id_is_skipped_without_requests(self):
+        from app.modules.classbook import ClassbookModule
+        account = Account('Test', 'kind', 'test', 'synthetic', '42')
+        settings = Settings('test', 'http://invalid', 'synthetic', 300, Path('/unused'), 'test', [account])
+        client, ha = Mock(), Mock()
+        ClassbookModule().run(account, client, ha, settings)
+        client.get.assert_not_called()
+        ha.assert_not_called()
 
 
 class PackagingTests(OfflineCase):
