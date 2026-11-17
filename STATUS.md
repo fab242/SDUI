@@ -2,6 +2,14 @@
 
 **Stand: 2026-11-17**
 
+## sdui-ha: Paketvorbereitung U7k-1c (Branch `feat/sdui-ha-package`, noch nicht in main)
+
+- `config.yaml` und `build.yaml` sind strikt JSON (gültiges YAML); `arch` nur `aarch64` und `amd64` (armv7 entfernt, vom Executor-Vertrag nicht zugelassen). Version bleibt 1.0.13.
+- `build.yaml` pinnt die HA-Basisimages per GHCR-Digest (`…-base-python:3.12-alpine3.20`, Digests am 17.11.2026 per `docker buildx imagetools inspect` ermittelt); `Dockerfile` nutzt `ARG BUILD_FROM` / `FROM ${BUILD_FROM}`. Das Basisimage ändert sich damit gegenüber dem laufenden 1.0.13 (`python:3.12-alpine`); die Lauffähigkeit mit `init: false` ist erst im HA-Pilot belegt.
+- Neu `sdui-ha/tools/build_package.py` (nur Standardbibliothek, offline): Dateiliste nach Executor-Vertrag, Prüfung, deterministisches ZIP, SHA-256 und Policy-Digests. Gegenprobe mit `verify_archive` des MCP-Executors (main d7c2205) erfolgreich.
+- Offline-Testlauf: 34 Tests bestanden (`tests/test_package.py` neu, bestehende Tests an JSON-Format angepasst). Kein Workflow, Tag, Release, Container-Build oder HA-Eingriff.
+- Doppelte App-Kopie `sdui-ha/app` bleibt vorerst; Quelle für das Paket ist `sdui-ha/home-assistant-addon/`.
+
 ## sdui-ha: personenbezogene Standardwerte entfernt (Branch `fix/sdui-ha-personal-defaults`)
 
 - Schul-Slink, Namen und feste IDs (Cloud, Nutzer, Klassenbuch, Rückfall-Kurs) stehen nicht mehr im Code und in den Standardwerten von `config.yaml`. Sie kommen aus neuen optionalen App-Optionen (`classbook_id`, `classbook_fallback_course_id`, `kind_cloud_id`, `adult_cloud_id`, `kind_user_id`, `adult_user_id`), die `bootstrap.py` durchreicht.

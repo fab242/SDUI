@@ -230,10 +230,10 @@ class PersonalDefaultsTests(OfflineCase):
         addon = ROOT / 'home-assistant-addon'
         for path in list((ROOT / 'app').rglob('*.py')) + list((addon / 'app').rglob('*.py')) + [addon / 'bootstrap.py']:
             self.assertEqual(re.findall(r'["\'][0-9]{5,}["\']', path.read_text(encoding='utf-8')), [], str(path))
-        options = (addon / 'config.yaml').read_text(encoding='utf-8').split('schema:')[0]
+        options = json.loads((addon / 'config.yaml').read_text(encoding='utf-8'))['options']
         for key in ('slink', 'kind_name', 'adult_name', 'classbook_id', 'kind_cloud_id', 'adult_cloud_id',
                     'kind_user_id', 'adult_user_id', 'classbook_fallback_course_id'):
-            self.assertRegex(options, r'(?m)^  %s: ""$' % key)
+            self.assertEqual(options[key], '')
 
     def test_classbook_without_id_is_skipped_without_requests(self):
         from app.modules.classbook import ClassbookModule
@@ -256,7 +256,7 @@ class PackagingTests(OfflineCase):
         addon = ROOT / 'home-assistant-addon'
         dockerfile = (addon / 'Dockerfile').read_text()
         self.assertIn('COPY bootstrap.py /app/bootstrap.py', dockerfile)
-        self.assertIn('FROM python:3.12-alpine', dockerfile)
+        self.assertIn('FROM ${BUILD_FROM}', dockerfile)
         self.assertNotIn('ENTRYPOINT', dockerfile)
         self.assertIn('CMD ["python", "/app/bootstrap.py"]', dockerfile)
         self.assertNotIn('COPY rootfs /', dockerfile)
