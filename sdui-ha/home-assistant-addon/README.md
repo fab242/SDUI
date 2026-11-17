@@ -19,6 +19,8 @@ Maßgeblich ist der bestätigte, in HA installierte Stand 1.0.13. Das Repository
 bildet dessen verifizierte Quellen und den beobachteten Startbefehl ab;
 dieser Abgleich ist kein neues Update.
 
+Der Repository-Stand trägt die Version 1.0.14 als Release-Kandidat (Code unverändert gegenüber 1.0.13; geändert sind nur Paketformat und gepinntes Basisimage). Sie ist weder veröffentlicht noch in Home Assistant installiert.
+
 Das Dockerfile entspricht dem Quellordner des laufenden Stands (17.11.2026, per Prüfsumme
 verglichen): Basisimage `python:3.12-alpine` mit `tzdata`, Kopie von `app` und
 `bootstrap.py`, Start `python /app/bootstrap.py`. Ein Services-Skript wird im Image nicht

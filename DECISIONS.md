@@ -7,6 +7,12 @@
 
 Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergänzen.
 
+## 2026-11-17 – sdui-ha Release (Beschlüsse Eigentümer)
+
+- Tag-Format `v<MAJOR.MINOR.PATCH>` (gemeinsame Werkzeuge erwarten das). Aus diesem Monorepo wird nur sdui-ha veröffentlicht; weitere Apps brauchen eine eigene Entscheidung.
+- Mindestversion Home Assistant 2026.11.0; erste Release-Version 1.0.14. Manifest meldet `rollback.supported: false` (Rückweg über HA-App-Backup, `requires_backup: true`), weil das Schema für `supported: true` eine feste vorherige Version verlangt.
+- Release-Werkzeuge liegen im Repo-Wurzelverzeichnis, weil der Freigabe-Helfer `release_tools/cli.py` dort erwartet; Signatur-Workflow-Datei wird `.github/workflows/sdui-ha-release.yml`.
+
 ## 2026-11-17 – sdui-ha Paketvorbereitung
 
 - Paketquelle ist `sdui-ha/home-assistant-addon/`; die Wurzelkopie `sdui-ha/app` bleibt, bis `docker-compose` und Test angepasst werden (eigener Schritt).
