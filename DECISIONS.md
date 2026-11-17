@@ -20,6 +20,13 @@ Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergän
 - GitHub bildet die bestätigten Quellen und den beobachteten Start des installierten Standes 1.0.13 ab; keine neue Kandidatenversion.
 - Direkter Containerstart über `python /app/bootstrap.py`; der zusätzliche Services-Start entfällt. Das historische vollständige Build-Rezept bleibt unbekannt.
 
+## 2026-11-17 – Personenbezogene Werte nur über App-Optionen
+
+- Feste IDs und Namen werden aus Code und `config.yaml`-Standardwerten entfernt; Rückfallwerte kommen ausschließlich aus optionalen App-Optionen, die `bootstrap.py` als Umgebungsvariablen setzt. Verhalten bleibt gleich, sofern die Optionen befüllt sind.
+- Das Klassenbuch-Modul läuft ohne `classbook_id` nicht (Warnung statt Anfrage mit leerer ID).
+- Git-Historie wird nicht umgeschrieben (privates Repo, keine Zugangsdaten).
+- Treffer außerhalb von `sdui-ha` (`sdui.env.example`, `termine-chat`, `vertretungsplan`) sind eigene Teilprojekte und nicht Teil dieser Änderung.
+
 ## 2026-11-17 – Dockerfile und Optionen aus dem laufenden Quellordner
 
 - Maßgeblich ist der Quellordner `/addons/local/sdui_ha` (nicht `/addons/sdui-ha`, das ist 1.0.8). `Dockerfile` und `config.yaml` werden bytegleich übernommen: Basisimage `python:3.12-alpine` mit `tzdata`, kein `ENTRYPOINT []`, keine `classbook_*`-Optionen.
