@@ -2,14 +2,22 @@
 
 **Stand: 2026-11-17**
 
+## sdui-ha: erster signierter Release P4 (veröffentlicht 2026-11-17)
+
+- Release `v1.0.14` (Tag auf `09d83ae`, per Deploy-Key) am 2026-11-17 veröffentlicht; ist „latest“. Assets (Digest per API geprüft):
+  - `sdui-ha-1.0.14.zip` (94 830 Bytes, sha256 `2e8bbcd242c216b11117dc352497cabd06379f24dd8678a10e586bf901cb40fd`)
+  - `release-manifest.json` (sha256 `8ce0d0b91fed5a140aa21c82ad024b8018632e8ff10a7b079b89c9f9161d7bf5`)
+  - `release-manifest.sigstore.json` (sha256 `b6e99c47a22d0d1ac6f875ac97a967b6b6eea2b90462e9d030ba34ebf177d92f`)
+- Ablauf: Probe `--dry-run`, externe Ed25519-Freigabe, Workflow-Lauf `sdui-ha-release.yml` #1 mit snapshot, authorize, sign und verify grün; öffentlicher Sigstore-Eintrag mit gesonderter Zustimmung des Owners.
+- Nichts in Home Assistant installiert; Installation erst im Pilot (HA-Backup, Rollback auf 1.0.13).
+
 ## sdui-ha: Schutz P3 (umgesetzt 2026-11-17)
 
 - Deploy-Key `sdui-release-tag` (Schreibrecht; Schlüsseldatei nur auf dem Release-Server, nie im Repo) und zwei Rulesets sind aktiv (per API und Browser bestätigt):
   - `release-tags` (id 27479347): Tags `v*`; Bypass nur Deploy-Key; Anlegen, Ändern, Löschen und Force-Push gesperrt.
   - `main-protection` (id 27479473): Standardbranch; kein Bypass; Löschen und Force-Push gesperrt; Pull Request erforderlich (0 Freigaben); Pflicht-Check `release-tools`.
 - Actions-Einstellungen geprüft, nicht geändert (Workflow-Rechte nur lesend, „Create and approve pull requests“ aus).
-- Tag-Probe mit dem Deploy-Key bestanden (Probe-Tag angelegt und wieder gelöscht; danach keine Tags, keine Releases). Es existiert noch kein Release-Tag und kein Release.
-- Nächster Schritt: P4 (Release-Lauf `v1.0.14`), mit eigener Freigabe je Schritt; öffentlicher Sigstore-Eintrag nur mit gesonderter Zustimmung.
+- Tag-Probe mit dem Deploy-Key bestanden (Probe-Tag angelegt und wieder gelöscht; danach keine Tags, keine Releases). Zu diesem Zeitpunkt gab es noch keinen Release-Tag und keinen Release.
 
 ## sdui-ha: Release-Workflows P2 (seit PR #15 in main, `102afc3`)
 
@@ -18,7 +26,7 @@
 ## sdui-ha: Release-Werkzeuge P1 (seit PR #14 in main, `8c84765`)
 
 - Neu im Repo-Wurzelverzeichnis `release_tools/` und `tests_release/`, abgeleitet aus spotify-flex (512b8d5): deterministisches Paket-ZIP aus den Git-Objekten (nur Dateien des Executor-Vertrags, Ordner `sdui-ha/home-assistant-addon/`), Manifest mit `target: ha_app`, Mindestversion HA 2026.11.0, Freigabe-/Signaturprüfung mit projektspezifischer Domäne und Zweck. Der gemeinsame Freigabeschlüssel bleibt derselbe (Fingerprint aus der Vorlage).
-- Version in `config.yaml` auf 1.0.14 (Release-Kandidat; Code unverändert, nur Paket/Basisimage). Nicht veröffentlicht, nicht installiert.
+- Version in `config.yaml` auf 1.0.14 (Release-Kandidat; Code unverändert, nur Paket/Basisimage). Seit 2026-11-17 als Release `v1.0.14` veröffentlicht, nicht installiert.
 - Offline-Tests: 57 Release-Tests und 34 sdui-ha-Tests bestanden. Kein Workflow, Tag, Release, Build oder HA-Eingriff.
 
 ## sdui-ha: Paketvorbereitung U7k-1c (seit PR #13 in main, `37f560a`)

@@ -7,6 +7,11 @@
 
 Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergänzen.
 
+## 2026-11-17 – sdui-ha erster Release
+
+- Erster signierter Release ist `v1.0.14` auf dem Doku-Commit `09d83ae`; der öffentliche Sigstore-Eintrag wurde vom Owner gesondert für genau diesen einen Lauf freigegeben.
+- Release-Assets lädt und veröffentlicht der Owner im Browser; Claude prüft Assets und Digests per API. Für Owner-Schritte nur den Weg „Releases-Liste → Bearbeiten beim Draft“ nennen, weil Bearbeitungsadressen von Drafts nicht stabil sind (eine Adresse über den Tag legte einen zweiten Draft an).
+
 ## 2026-11-17 – sdui-ha Release-Workflows
 
 - `release-checks.yml` läuft ohne Pfadfilter bei jedem Pull Request, damit der spätere Pflicht-Check `release-tools` in `main-protection` Merges anderer Unterprojekte im Monorepo nicht blockiert.
