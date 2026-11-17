@@ -1,70 +1,75 @@
-name: SDUI Home Assistant Bridge
-slug: sdui_ha
-version: "1.0.13"
-description: SDUI-Daten für Home Assistant (Stundenplan, Chats, News, Cloud, Kalender und Klassenbuch).
-url: https://sdui.app
-arch:
-  - amd64
-  - aarch64
-  - armv7
-startup: services
-boot: auto
-init: false
-hassio_api: true
-homeassistant_api: true
-ports:
-  8099/tcp: 8109
-options:
-  slink: ""
-  interval: 900
-  days_ahead: 7
-  entity_prefix: sdui_test
-  log_level: info
-  ha_url: http://homeassistant:8123
-  ha_token: ""
-  kind_name: ""
-  kind_username: ""
-  kind_password: ""
-  kind_timetable_id: ""
-  adult_name: ""
-  adult_username: ""
-  adult_password: ""
-  infopoint_url: ""
-  infopoint_username: ""
-  infopoint_password: ""
-  infopoint_account_slug: ""
-  news_account_slug: ""
-  news_user_id: ""
-  classbook_id: ""
-  classbook_fallback_course_id: ""
-  kind_cloud_id: ""
-  adult_cloud_id: ""
-  kind_user_id: ""
-  adult_user_id: ""
-schema:
-  slink: str
-  interval: int(60,3600)
-  days_ahead: int(1,30)
-  entity_prefix: str
-  log_level: list(trace|debug|info|warning|error)
-  ha_url: str
-  ha_token: password?
-  kind_name: str
-  kind_username: str
-  kind_password: password
-  kind_timetable_id: str
-  adult_name: str
-  adult_username: str
-  adult_password: password
-  infopoint_url: str?
-  infopoint_username: str?
-  infopoint_password: password?
-  infopoint_account_slug: str?
-  news_account_slug: str?
-  news_user_id: str?
-  classbook_id: str?
-  classbook_fallback_course_id: str?
-  kind_cloud_id: str?
-  adult_cloud_id: str?
-  kind_user_id: str?
-  adult_user_id: str?
+{
+  "name": "SDUI Home Assistant Bridge",
+  "slug": "sdui_ha",
+  "version": "1.0.13",
+  "description": "SDUI-Daten für Home Assistant (Stundenplan, Chats, News, Cloud, Kalender und Klassenbuch).",
+  "url": "https://sdui.app",
+  "arch": [
+    "aarch64",
+    "amd64"
+  ],
+  "startup": "services",
+  "boot": "auto",
+  "init": false,
+  "hassio_api": true,
+  "homeassistant_api": true,
+  "ports": {
+    "8099/tcp": 8109
+  },
+  "options": {
+    "slink": "",
+    "interval": 900,
+    "days_ahead": 7,
+    "entity_prefix": "sdui_test",
+    "log_level": "info",
+    "ha_url": "http://homeassistant:8123",
+    "ha_token": "",
+    "kind_name": "",
+    "kind_username": "",
+    "kind_password": "",
+    "kind_timetable_id": "",
+    "adult_name": "",
+    "adult_username": "",
+    "adult_password": "",
+    "infopoint_url": "",
+    "infopoint_username": "",
+    "infopoint_password": "",
+    "infopoint_account_slug": "",
+    "news_account_slug": "",
+    "news_user_id": "",
+    "classbook_id": "",
+    "classbook_fallback_course_id": "",
+    "kind_cloud_id": "",
+    "adult_cloud_id": "",
+    "kind_user_id": "",
+    "adult_user_id": ""
+  },
+  "schema": {
+    "slink": "str",
+    "interval": "int(60,3600)",
+    "days_ahead": "int(1,30)",
+    "entity_prefix": "str",
+    "log_level": "list(trace|debug|info|warning|error)",
+    "ha_url": "str",
+    "ha_token": "password?",
+    "kind_name": "str",
+    "kind_username": "str",
+    "kind_password": "password",
+    "kind_timetable_id": "str",
+    "adult_name": "str",
+    "adult_username": "str",
+    "adult_password": "password",
+    "infopoint_url": "str?",
+    "infopoint_username": "str?",
+    "infopoint_password": "password?",
+    "infopoint_account_slug": "str?",
+    "news_account_slug": "str?",
+    "news_user_id": "str?",
+    "classbook_id": "str?",
+    "classbook_fallback_course_id": "str?",
+    "kind_cloud_id": "str?",
+    "adult_cloud_id": "str?",
+    "kind_user_id": "str?",
+    "adult_user_id": "str?"
+  }
+}

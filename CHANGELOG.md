@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- sdui-ha: Paketvorbereitung – `config.yaml`/`build.yaml` als strikt JSON, `armv7` entfernt, Basisimages per Digest gepinnt, Dockerfile mit `BUILD_FROM`, neues Offline-Skript `tools/build_package.py` (deterministisches ZIP, Digests) samt Tests. Kein Release, kein HA-Update.
+
 - sdui-ha: Schul-Slink, Namen und feste IDs aus Code und Standardwerten entfernt; neue optionale App-Optionen `classbook_id`, `classbook_fallback_course_id`, `kind_cloud_id`, `adult_cloud_id`, `kind_user_id`, `adult_user_id`. Klassenbuch-Modul läuft nur mit gesetzter `classbook_id`. Kein Release, kein HA-Update.
 - sdui-ha: Quellenabgleich mit dem maßgeblichen HA-Stand 1.0.13. Die in PR #10 übernommenen Live-Funktionen bleiben erhalten; Kandidatenversion 1.0.14 und zusätzlicher Services-Start werden korrigiert. `Dockerfile` und `config.yaml` bytegleich aus dem laufenden Quellordner übernommen (Direkter Start über `python /app/bootstrap.py`, keine `classbook_*`-Optionen); kein neues Release oder HA-Update. Bisherige Testergebnisse und Herkunftsgrenzen bleiben dokumentiert.
 

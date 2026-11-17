@@ -7,6 +7,11 @@
 
 Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergänzen.
 
+## 2026-11-17 – sdui-ha Paketvorbereitung
+
+- Paketquelle ist `sdui-ha/home-assistant-addon/`; die Wurzelkopie `sdui-ha/app` bleibt, bis `docker-compose` und Test angepasst werden (eigener Schritt).
+- `armv7` entfällt, Basisimages werden per GHCR-Digest gepinnt, Dockerfile nutzt `BUILD_FROM`. Begründung: Executor-Vertrag verlangt gepinnte Basis und bytegenaue Dockerfile/build.yaml-Digests. Digest-Erneuerung nur bewusst freigegeben.
+
 ## 2026-11-15 – sdui-ha Welle 2b, R3-Codeumfang
 
 - Die verifizierten Container-Exporte bilden die Grundlage der Funktionsübernahme; Git-main bleibt Basis für unveränderte Dateien. Die historische Herkunft von 1.0.13 wird nicht als geklärt behauptet.
