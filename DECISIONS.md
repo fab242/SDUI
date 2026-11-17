@@ -49,3 +49,9 @@ Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergän
 - Personenbezogene Standardwerte (`config.yaml`, feste IDs in `cloud.py`) bleiben in diesem PR unverändert und werden in einem eigenen PR entfernt.
 - Digest-Pinnung des Basisimages und Paketierung folgen im Release-Umfang, nicht hier.
 - Bestehendes Funktionsverhalten bleibt erhalten. Zusätzliche Build-, Release- und Installationsaufgaben entfallen für diesen Auftrag; keine neuen Testläufe. Bereits belegte Ergebnisse bleiben als historische Ergebnisse dokumentiert.
+
+## 2026-11-17 – sdui-ha Schutz (Beschlüsse Eigentümer)
+
+- `main-protection` gilt für das ganze Monorepo: Änderungen an `main` nur per Pull Request mit grünem Check `release-tools` (0 erforderliche Freigaben, kein Bypass).
+- Tags `v*` kann nur der Deploy-Key `sdui-release-tag` anlegen, ändern oder löschen; der Schlüssel liegt nur auf dem Release-Server.
+- Actions-Einstellungen bleiben unverändert (alle Actions erlaubt, SHA-Pinning nicht erzwungen); die Workflows pinnen ihre Actions selbst.

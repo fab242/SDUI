@@ -2,9 +2,18 @@
 
 **Stand: 2026-11-17**
 
-## sdui-ha: Release-Workflows P2 (Branch `feat/sdui-ha-release-workflows`, noch nicht in main)
+## sdui-ha: Schutz P3 (umgesetzt 2026-11-17)
 
-- Neu `.github/workflows/sdui-ha-release.yml` (nur `workflow_dispatch` auf Tag `v<semver>`, OIDC nur im Job `sign`), `.github/workflows/release-checks.yml` (Check `release-tools` bei jedem Pull Request, ohne Pfadfilter), `requirements-release-signing.lock` (byteidentisch zur Vorlage), Workflow-Tests, `docs/RELEASE_SDUI_HA.md`. Offline-Tests: 77 Release-Tests (1 übersprungen: sigstore nur in den Signier-Jobs installiert) und 34 sdui-ha-Tests bestanden. Merge löst nichts aus; kein Tag, Release, keine Rulesets, kein HA-Eingriff.
+- Deploy-Key `sdui-release-tag` (Schreibrecht; Schlüsseldatei nur auf dem Release-Server, nie im Repo) und zwei Rulesets sind aktiv (per API und Browser bestätigt):
+  - `release-tags` (id 27479347): Tags `v*`; Bypass nur Deploy-Key; Anlegen, Ändern, Löschen und Force-Push gesperrt.
+  - `main-protection` (id 27479473): Standardbranch; kein Bypass; Löschen und Force-Push gesperrt; Pull Request erforderlich (0 Freigaben); Pflicht-Check `release-tools`.
+- Actions-Einstellungen geprüft, nicht geändert (Workflow-Rechte nur lesend, „Create and approve pull requests“ aus).
+- Tag-Probe mit dem Deploy-Key bestanden (Probe-Tag angelegt und wieder gelöscht; danach keine Tags, keine Releases). Es existiert noch kein Release-Tag und kein Release.
+- Nächster Schritt: P4 (Release-Lauf `v1.0.14`), mit eigener Freigabe je Schritt; öffentlicher Sigstore-Eintrag nur mit gesonderter Zustimmung.
+
+## sdui-ha: Release-Workflows P2 (seit PR #15 in main, `102afc3`)
+
+- Neu `.github/workflows/sdui-ha-release.yml` (nur `workflow_dispatch` auf Tag `v<semver>`, OIDC nur im Job `sign`), `.github/workflows/release-checks.yml` (Check `release-tools` bei jedem Pull Request, ohne Pfadfilter), `requirements-release-signing.lock` (byteidentisch zur Vorlage), Workflow-Tests, `docs/RELEASE_SDUI_HA.md`. Offline-Tests: 77 Release-Tests (1 übersprungen: sigstore nur in den Signier-Jobs installiert) und 34 sdui-ha-Tests bestanden. Der Merge hat nichts ausgelöst (kein Tag, Release oder HA-Eingriff); der Check `release-tools` lief grün auf PR #15.
 
 ## sdui-ha: Release-Werkzeuge P1 (seit PR #14 in main, `8c84765`)
 

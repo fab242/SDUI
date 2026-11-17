@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- sdui-ha: Schutz eingerichtet (Rulesets `release-tags` und `main-protection`, Deploy-Key); Doku auf Ist-Stand. Kein Tag, kein Release.
+
 - sdui-ha: Release-Workflows `sdui-ha-release.yml` (nur manuell auf Tag) und `release-checks.yml`, Signier-Lock, Workflow-Tests, Doku `docs/RELEASE_SDUI_HA.md`. Kein Tag, kein Release.
 
 - sdui-ha: Release-Werkzeuge (`release_tools/`, `tests_release/`) für signierte Releases (`ha_app`); Version 1.0.14 als Release-Kandidat in `config.yaml`. Kein Workflow, kein Release, kein HA-Update.
