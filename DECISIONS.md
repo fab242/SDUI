@@ -7,6 +7,11 @@
 
 Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergänzen.
 
+## 2026-11-17 – sdui-ha Release-Workflows
+
+- `release-checks.yml` läuft ohne Pfadfilter bei jedem Pull Request, damit der spätere Pflicht-Check `release-tools` in `main-protection` Merges anderer Unterprojekte im Monorepo nicht blockiert.
+- Workflow-Datei heißt `sdui-ha-release.yml` (bindet die Signatur-Identität); sonst unveränderte Kopie der geprüften Vorlage.
+
 ## 2026-11-17 – sdui-ha Release (Beschlüsse Eigentümer)
 
 - Tag-Format `v<MAJOR.MINOR.PATCH>` (gemeinsame Werkzeuge erwarten das). Aus diesem Monorepo wird nur sdui-ha veröffentlicht; weitere Apps brauchen eine eigene Entscheidung.
