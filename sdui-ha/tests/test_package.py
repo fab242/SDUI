@@ -81,7 +81,7 @@ class PackageTests(unittest.TestCase):
         _, report = bp.package(ADDON)
         for key in ("zip_sha256", "config_digest", "build_digest", "dockerfile_digest"):
             self.assertRegex(report[key], r"sha256:[0-9a-f]{64}$")
-        self.assertEqual(report["version"], "1.0.13")
+        self.assertEqual(report["version"], "1.0.14")
 
     def test_cli_check_only_writes_nothing(self):
         self.assertEqual(bp.main(["--addon", str(ADDON)]), 0)

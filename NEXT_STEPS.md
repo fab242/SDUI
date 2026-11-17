@@ -2,6 +2,8 @@
 
 ## Welle 2b – sdui-ha
 
+- [ ] PR „Release-Werkzeuge P1“ prüfen; Merge separat. Danach P2 (Workflows `sdui-ha-release.yml` und `release-checks.yml`, R3).
+
 - [ ] PR „Paketvorbereitung U7k-1c“ prüfen; Merge separat. Danach U7k-2 (Release-Workflow, R3, eigene Freigabe).
 - [ ] Pilot: Lauffähigkeit auf HA-Basisimage (`init: false`) mit HA-Backup und Rollback auf 1.0.13 belegen (HA-Live, eigene Freigabe).
 

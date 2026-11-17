@@ -2,6 +2,12 @@
 
 **Stand: 2026-11-17**
 
+## sdui-ha: Release-Werkzeuge P1 (Branch `feat/sdui-ha-release-tools`, noch nicht in main)
+
+- Neu im Repo-Wurzelverzeichnis `release_tools/` und `tests_release/`, abgeleitet aus spotify-flex (512b8d5): deterministisches Paket-ZIP aus den Git-Objekten (nur Dateien des Executor-Vertrags, Ordner `sdui-ha/home-assistant-addon/`), Manifest mit `target: ha_app`, Mindestversion HA 2026.11.0, Freigabe-/Signaturprüfung mit projektspezifischer Domäne und Zweck. Der gemeinsame Freigabeschlüssel bleibt derselbe (Fingerprint aus der Vorlage).
+- Version in `config.yaml` auf 1.0.14 (Release-Kandidat; Code unverändert, nur Paket/Basisimage). Nicht veröffentlicht, nicht installiert.
+- Offline-Tests: 57 Release-Tests und 34 sdui-ha-Tests bestanden. Kein Workflow, Tag, Release, Build oder HA-Eingriff.
+
 ## sdui-ha: Paketvorbereitung U7k-1c (Branch `feat/sdui-ha-package`, noch nicht in main)
 
 - `config.yaml` und `build.yaml` sind strikt JSON (gültiges YAML); `arch` nur `aarch64` und `amd64` (armv7 entfernt, vom Executor-Vertrag nicht zugelassen). Version bleibt 1.0.13.
