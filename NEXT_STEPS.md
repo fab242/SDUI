@@ -5,13 +5,14 @@
 - [x] Release-Werkzeuge, Workflows und Paketvorbereitung sind in main (PR #13–#15); Schutz P3 ist eingerichtet (Rulesets, Deploy-Key, Tag-Probe).
 - [x] P4: Release `v1.0.14` signiert und veröffentlicht (2026-11-17).
 - [x] Bridge-/Planer-Eintrag, Coordinator und HA-App-Ausführer sind eingerichtet; HA-Pilot am 2026-11-18: `check` ok, `install` 1.0.14 scheitert am Supervisor-Build (Digest-Pin in `build.yaml`).
-- [ ] Buildfix 1.0.15 (PR) prüfen und mergen (Merge separat); danach Testbuild auf Unraid, signierter Release `v1.0.15` (R3), Pilot wiederholen (install, rollback, install).
-- [ ] Pilot: Lauffähigkeit auf HA-Basisimage (`init: false`) mit HA-Backup und Rollback auf 1.0.13 belegen (HA-Live, eigene Freigabe).
+- [x] Buildfix 1.0.15 (PR #18) gemergt, Testbuild auf Unraid, Release `v1.0.15` signiert, Pilot install → rollback → install auf dem Yellow bestanden (2026-11-18). Live: 1.0.15.
+- [ ] Altes Draft-Release (v1.0.14, nur Manifest-Kopien) verwerfen (Eigentümer, Browser).
+- [ ] HA-Langzeittoken und App-Passwörter von sdui-ha rotieren (früher offengelegt; HA-Live, eigene Freigabe).
 
 - [ ] Korrektur-PR für die Abbildung des laufenden HA-Stands 1.0.13 prüfen; Merge separat entscheiden.
 - [ ] PR „personenbezogene Standardwerte entfernen“ prüfen; Merge separat. Danach vor dem Update der App die sechs ID-Optionen in HA eintragen (HA-Live, eigene Freigabe; Werte nicht in GitHub).
 - [ ] Personenbezogene Werte in `sdui.env.example`, `termine-chat` und `vertretungsplan` prüfen (eigene Teilprojekte, eigener Auftrag).
-- [ ] HA-Host (eigene Freigabe): doppelten Ordner `/addons/local/sdui-ha` und alte Kopie `/addons/sdui-ha` klären, `auto_update` der App ausschalten.
+- [x] HA-Host: doppelte Ordner bereinigt (nach `/share` verschoben, 2026-11-18), `auto_update` der App aus. Löschen der verschobenen Kopien ist eine eigene Freigabe.
 - Für diesen Quellenabgleich sind keine weiteren Testläufe, Builds, Releases oder HA-Installationen beauftragt.
 
 ## Bisherige Aufgaben
