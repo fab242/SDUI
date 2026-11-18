@@ -256,7 +256,8 @@ class PackagingTests(OfflineCase):
         addon = ROOT / 'home-assistant-addon'
         dockerfile = (addon / 'Dockerfile').read_text()
         self.assertIn('COPY bootstrap.py /app/bootstrap.py', dockerfile)
-        self.assertIn('FROM ${BUILD_FROM}', dockerfile)
+        self.assertIn('FROM base-${BUILD_ARCH}', dockerfile)
+        self.assertNotIn('BUILD_FROM', dockerfile)
         self.assertNotIn('ENTRYPOINT', dockerfile)
         self.assertIn('CMD ["python", "/app/bootstrap.py"]', dockerfile)
         self.assertNotIn('COPY rootfs /', dockerfile)

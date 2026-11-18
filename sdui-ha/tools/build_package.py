@@ -80,9 +80,26 @@ def validate(files: dict) -> dict:
             or set(build["build_from"]) != set(arch) \
             or not all(type(v) is str and PIN.fullmatch(v) for v in build["build_from"].values()):
         raise PackageError("build.yaml not pinned by digest")
-    if b"ARG BUILD_FROM" not in files["Dockerfile"] or b"FROM ${BUILD_FROM}" not in files["Dockerfile"]:
-        raise PackageError("Dockerfile does not use BUILD_FROM")
+    check_dockerfile(files["Dockerfile"], arch, build["build_from"], PackageError)
     return config
+
+
+def check_dockerfile(dockerfile: bytes, arch: list, bases: dict, error):
+    """Dockerfile pins each base itself (the Supervisor rejects '@' in build.yaml build_from).
+
+    Layout: ARG BUILD_ARCH first, one 'FROM <pin from build.yaml> AS base-<arch>' per
+    architecture, then exactly one final 'FROM base-${BUILD_ARCH}'. No BUILD_FROM.
+    """
+    try:
+        text = dockerfile.decode("utf-8")
+    except UnicodeError:
+        raise error("Dockerfile is not UTF-8")
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+    froms = [line for line in lines if line.upper().startswith("FROM ")]
+    expected = ["FROM %s AS base-%s" % (bases[a], a) for a in sorted(arch)] + ["FROM base-${BUILD_ARCH}"]
+    if "BUILD_FROM" in text or not lines or lines[0] != "ARG BUILD_ARCH" or sorted(froms[:-1]) != sorted(expected[:-1]) \
+            or froms[-1:] != [expected[-1]] or len(froms) != len(arch) + 1:
+        raise error("Dockerfile must pin the base images per architecture (ARG BUILD_ARCH, one pinned stage per arch, final FROM base-${BUILD_ARCH})")
 
 
 def build_zip(files: dict) -> bytes:

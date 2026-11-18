@@ -128,8 +128,26 @@ def validate_schema(document: dict) -> None:
         raise ReleaseError("Manifest fails Release Contract v1")
 
 
+def check_dockerfile(dockerfile: bytes, arch: list, bases: dict, error):
+    """Dockerfile pins each base itself (the Supervisor rejects '@' in build.yaml build_from).
+
+    Layout: ARG BUILD_ARCH first, one 'FROM <pin from build.yaml> AS base-<arch>' per
+    architecture, then exactly one final 'FROM base-${BUILD_ARCH}'. No BUILD_FROM.
+    """
+    try:
+        text = dockerfile.decode("utf-8")
+    except UnicodeError:
+        raise error("Dockerfile is not UTF-8")
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+    froms = [line for line in lines if line.upper().startswith("FROM ")]
+    expected = ["FROM %s AS base-%s" % (bases[a], a) for a in sorted(arch)] + ["FROM base-${BUILD_ARCH}"]
+    if "BUILD_FROM" in text or not lines or lines[0] != "ARG BUILD_ARCH" or sorted(froms[:-1]) != sorted(expected[:-1]) \
+            or froms[-1:] != [expected[-1]] or len(froms) != len(arch) + 1:
+        raise error("Dockerfile must pin the base images per architecture (ARG BUILD_ARCH, one pinned stage per arch, final FROM base-${BUILD_ARCH})")
+
+
 def addon_config(files: dict) -> dict:
-    """Strict-JSON config.yaml plus the executor package contract (keys, arch, pins, BUILD_FROM)."""
+    """Strict-JSON config.yaml plus the executor package contract (keys, arch, pins, Dockerfile base pins)."""
     config = load_json(files.get("config.yaml", b""))
     build = load_json(files.get("build.yaml", b""))
     arch = config.get("arch")
@@ -140,9 +158,7 @@ def addon_config(files: dict) -> dict:
     if (set(build) != {"build_from"} or not isinstance(bases, dict) or set(bases) != set(arch)
             or not all(type(v) is str and BASE_PIN.fullmatch(v) for v in bases.values())):
         raise ReleaseError("build.yaml must pin every base image by digest")
-    dockerfile = files.get("Dockerfile", b"")
-    if b"ARG BUILD_FROM" not in dockerfile or b"FROM ${BUILD_FROM}" not in dockerfile:
-        raise ReleaseError("Dockerfile must use BUILD_FROM")
+    check_dockerfile(files.get("Dockerfile", b""), arch, bases, ReleaseError)
     if config.get("slug") != "sdui_ha" or type(config.get("version")) is not str:
         raise ReleaseError("App slug or version invalid")
     return config

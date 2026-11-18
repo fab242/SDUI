@@ -56,10 +56,37 @@ class PackageTests(unittest.TestCase):
         with self.assertRaises(bp.PackageError):
             bp.validate(dict(files, **{"config.yaml": json.dumps(config).encode()}))
 
-    def test_validate_rejects_dockerfile_without_build_from(self):
+    def test_dockerfile_pins_each_arch_like_build_yaml(self):
         files = bp.collect_files(ADDON)
-        with self.assertRaises(bp.PackageError):
-            bp.validate(dict(files, Dockerfile=b"FROM python:3.12-alpine\n"))
+        text = files["Dockerfile"].decode()
+        build = bp.strict_json(files["build.yaml"])["build_from"]
+        self.assertTrue(text.startswith("ARG BUILD_ARCH\n"))
+        self.assertNotIn("BUILD_FROM", text)
+        for arch, pin in build.items():
+            self.assertIn("FROM %s AS base-%s\n" % (pin, arch), text)
+        self.assertEqual(text.count("\nFROM "), 3)
+        self.assertIn("\nFROM base-${BUILD_ARCH}\n", text)
+
+    def test_validate_rejects_bad_dockerfiles(self):
+        files = bp.collect_files(ADDON)
+        good = files["Dockerfile"].decode()
+        build = bp.strict_json(files["build.yaml"])["build_from"]
+        other = "ghcr.io/home-assistant/aarch64-base-python@sha256:" + "0" * 64
+        bad = {
+            "plain python": "FROM python:3.12-alpine\n",
+            "old BUILD_FROM layout": "ARG BUILD_FROM\nFROM ${BUILD_FROM}\n",
+            "pin drift": good.replace(build["aarch64"], other),
+            "missing arch stage": good.replace("FROM %s AS base-amd64\n" % build["amd64"], ""),
+            "no ARG first": good.replace("ARG BUILD_ARCH\n", "", 1),
+            "extra stage": good.replace("FROM base-${BUILD_ARCH}", "FROM python:3.12-alpine AS extra\nFROM base-${BUILD_ARCH}"),
+            "BUILD_FROM mentioned": good + "ARG BUILD_FROM\n",
+            "final stage not selecting arch": good.replace("FROM base-${BUILD_ARCH}", "FROM base-aarch64"),
+            "not utf8": good.encode() + b"\xff",
+        }
+        for name, text in bad.items():
+            data = text if isinstance(text, bytes) else text.encode()
+            with self.subTest(name), self.assertRaises(bp.PackageError):
+                bp.validate(dict(files, Dockerfile=data))
 
     def test_zip_entries_safe_and_within_limits(self):
         data, _ = bp.package(ADDON)
@@ -81,7 +108,7 @@ class PackageTests(unittest.TestCase):
         _, report = bp.package(ADDON)
         for key in ("zip_sha256", "config_digest", "build_digest", "dockerfile_digest"):
             self.assertRegex(report[key], r"sha256:[0-9a-f]{64}$")
-        self.assertEqual(report["version"], "1.0.14")
+        self.assertEqual(report["version"], "1.0.15")
 
     def test_cli_check_only_writes_nothing(self):
         self.assertEqual(bp.main(["--addon", str(ADDON)]), 0)
