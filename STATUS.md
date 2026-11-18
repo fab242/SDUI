@@ -2,11 +2,12 @@
 
 **Stand: 2026-11-18**
 
-## sdui-ha: HA-Pilot 1.0.14 gescheitert, Buildfix 1.0.15 (Branch `fix/sdui-ha-1-0-15-dockerfile-pin`, PR, nicht gemergt)
+## sdui-ha: 1.0.15 live auf Home Assistant (2026-11-18)
 
-- Pilot am 2026-11-18: `check` des HA-App-Ausführers erfolgreich, `install` von 1.0.14 gestoppt: Der Supervisor-Build von `local/aarch64-addon-sdui_ha:1.0.14` schlug fehl. Ursache: Der Supervisor lehnt den Digest-Pin (`@sha256`) in `build.yaml` ab und nimmt das Standard-Basisimage ohne Python. Die laufende App blieb auf 1.0.13 (manuell wiederhergestellt); `v1.0.14` ist damit in HA nicht installierbar, bleibt aber als veröffentlichtes Release bestehen.
-- Fix im PR: Basisimage-Pins stehen im Dockerfile (`ARG BUILD_ARCH`, je Architektur eine gepinnte Stufe, finale Stufe `FROM base-${BUILD_ARCH}`); `build.yaml` bleibt unverändert (Config-Digest und Build-Digest gleich). Version 1.0.15. Offline-Tests: 77 Release-Tests (1 übersprungen) und 35 sdui-ha-Tests bestanden. Der Build auf dem Supervisor ist noch nicht belegt (Testbuild auf Unraid mit `BUILD_ARCH=amd64` und HA-Pilot folgen). Kein Tag, kein Release, kein HA-Eingriff durch diesen PR.
-
+- Buildfix (PR #18, gemergt, main `c79f33c`): Basisimage-Pins im Dockerfile (`ARG BUILD_ARCH`, je Architektur eine gepinnte Stufe, `FROM base-${BUILD_ARCH}`); `build.yaml` unverändert. Grund: Der Supervisor lehnt `@sha256` in `build.yaml` ab und baute 1.0.14 auf einem Basisimage ohne Python (Install-Abbruch, App blieb auf 1.0.13). Testbuild der amd64-Stufe auf Unraid bestanden (Python 3.12.12, requests 2.32.3).
+- Release **`v1.0.15`** signiert und veröffentlicht (Tag auf `c79f33c` per Deploy-Key, Lauf #2 mit externer Ed25519-Freigabe, öffentlicher Sigstore-Eintrag mit gesonderter Zustimmung). Assets: `sdui-ha-1.0.15.zip` (95 103 Bytes, sha256 `2b83218239d5bc36ef00be5cce066c9ea31e0f2ed59b113110009f57236b1619`), `release-manifest.json`, `release-manifest.sigstore.json`.
+- HA-Pilot über den HA-App-Ausführer (`fab242/MCP`, `mcp_app_executor` 0.1.1): `install` 1.0.15 → Build auf aarch64 erfolgreich (ca. 13 s) → `rollback` auf 1.0.13 (Teilsicherung) → `install` 1.0.15. Live: **1.0.15**, gestartet, sechs ID-Optionen erhalten, keine neuen Fehler. `auto_update` der App ist aus.
+- `v1.0.14` bleibt als veröffentlichtes Release bestehen, ist in HA aber nicht installierbar.
 
 ## sdui-ha: erster signierter Release P4 (veröffentlicht 2026-11-17)
 
