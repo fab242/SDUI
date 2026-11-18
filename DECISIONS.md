@@ -7,6 +7,10 @@
 
 Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergänzen.
 
+## 2026-11-18 – Basisimage-Pin im Dockerfile
+
+- Der Supervisor akzeptiert `@sha256` nicht in `build.yaml` (`build_from`). Basisimage-Pins stehen deshalb im Dockerfile, ausgewählt über `BUILD_ARCH`; `build.yaml` bleibt als Quelle der Pins und Paketvertrag bestehen. Paket- und Release-Werkzeuge prüfen die Übereinstimmung. Release `v1.0.14` bleibt unverändert veröffentlicht, ist aber in HA nicht baubar; der nächste Kandidat ist 1.0.15.
+
 ## 2026-11-17 – sdui-ha erster Release
 
 - Erster signierter Release ist `v1.0.14` auf dem Doku-Commit `09d83ae`; der öffentliche Sigstore-Eintrag wurde vom Owner gesondert für genau diesen einen Lauf freigegeben.

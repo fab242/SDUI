@@ -4,7 +4,8 @@
 
 - [x] Release-Werkzeuge, Workflows und Paketvorbereitung sind in main (PR #13–#15); Schutz P3 ist eingerichtet (Rulesets, Deploy-Key, Tag-Probe).
 - [x] P4: Release `v1.0.14` signiert und veröffentlicht (2026-11-17).
-- [ ] Danach Bridge-/Planer-Eintrag und Coordinator (U7k-3/U7k-4), erst dann Installation (HA-Live, eigene Freigabe).
+- [x] Bridge-/Planer-Eintrag, Coordinator und HA-App-Ausführer sind eingerichtet; HA-Pilot am 2026-11-18: `check` ok, `install` 1.0.14 scheitert am Supervisor-Build (Digest-Pin in `build.yaml`).
+- [ ] Buildfix 1.0.15 (PR) prüfen und mergen (Merge separat); danach Testbuild auf Unraid, signierter Release `v1.0.15` (R3), Pilot wiederholen (install, rollback, install).
 - [ ] Pilot: Lauffähigkeit auf HA-Basisimage (`init: false`) mit HA-Backup und Rollback auf 1.0.13 belegen (HA-Live, eigene Freigabe).
 
 - [ ] Korrektur-PR für die Abbildung des laufenden HA-Stands 1.0.13 prüfen; Merge separat entscheiden.
