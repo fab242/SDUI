@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- sdui-ha: Buildfix für 1.0.15 – das Dockerfile pinnt die Basisimages selbst je Architektur (`ARG BUILD_ARCH`, je Architektur eine gepinnte Stufe, finale Stufe `FROM base-${BUILD_ARCH}`), weil der Supervisor `@sha256` in `build.yaml` ablehnt und bei 1.0.14 mit dem Standard-Basisimage ohne Python baute (Build-Fehler im HA-Pilot, App blieb auf 1.0.13). `build.yaml` bleibt Quelle der Pins; `tools/build_package.py` und `release_tools` prüfen, dass die Pins im Dockerfile denen in `build.yaml` entsprechen. Version 1.0.15 als Release-Kandidat. Kein Tag, kein Release, kein HA-Update.
 - sdui-ha: Release `v1.0.14` signiert und veröffentlicht (Workflow-Lauf #1, Manifest und Sigstore-Bundle als Assets); Doku nachgezogen. Kein HA-Update.
 - sdui-ha: Schutz eingerichtet (Rulesets `release-tags` und `main-protection`, Deploy-Key); Doku auf Ist-Stand. Kein Tag, kein Release.
 

@@ -38,13 +38,19 @@ def app_config(version: str) -> dict:
             "ports": {"8099/tcp": 8109}, "options": {"interval": 900}, "schema": {"interval": "int(60,3600)"}}
 
 
+def dockerfile_text() -> str:
+    return ("ARG BUILD_ARCH\n"
+            + "".join("FROM %s AS base-%s\n" % (BASE[a], a) for a in sorted(BASE))
+            + "FROM base-${BUILD_ARCH}\nCMD [\"python\", \"/app/bootstrap.py\"]\n")
+
+
 def make_root(directory: str, version: str = "1.2.3") -> Path:
     root = Path(directory)
     addon = root / lib.ADDON_DIR
     (addon / "app" / "modules").mkdir(parents=True)
     (addon / "config.yaml").write_text(json.dumps(app_config(version), indent=2) + "\n")
     (addon / "build.yaml").write_text(json.dumps({"build_from": BASE}, indent=2) + "\n")
-    (addon / "Dockerfile").write_text("ARG BUILD_FROM\nFROM ${BUILD_FROM}\nCMD [\"python\", \"/app/bootstrap.py\"]\n")
+    (addon / "Dockerfile").write_text(dockerfile_text())
     (addon / "bootstrap.py").write_text("print('start')\n")
     (addon / "README.md").write_text("not packaged\n")
     (addon / "app" / "__init__.py").write_text("")

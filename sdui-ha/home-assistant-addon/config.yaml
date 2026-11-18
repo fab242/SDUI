@@ -1,7 +1,7 @@
 {
   "name": "SDUI Home Assistant Bridge",
   "slug": "sdui_ha",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "SDUI-Daten für Home Assistant (Stundenplan, Chats, News, Cloud, Kalender und Klassenbuch).",
   "url": "https://sdui.app",
   "arch": [

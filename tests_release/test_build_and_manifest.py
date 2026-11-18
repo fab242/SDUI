@@ -6,9 +6,9 @@ import zipfile
 from pathlib import Path
 
 from release_tools import lib
-from tests_release.common import ASSET_ID, COMMIT, RELEASE_ID, TAG, ReleaseCase, commit, git, make_draft
+from tests_release.common import ASSET_ID, COMMIT, RELEASE_ID, TAG, ReleaseCase, commit, dockerfile_text, git, make_draft
 
-GOLDEN = "sha256:9c73de71d55d2172b1ee1d76a0bb5fda8a395651ab412b62c7e9484b929c7e0b"
+GOLDEN = "sha256:61b9e7d614cdf2017457be8941fa589eee924638bd4f1560b1b4da32901d67d4"
 SCHEMA_SHA256 = "dbca7408c2941a01e9c1af11d33d4de56bec5ff6ff68b1d132f0150c694ff140"
 
 
@@ -152,8 +152,14 @@ class BuildZipTests(ReleaseCase):
                                            arch=["aarch64", "amd64", "armv7"])),
             "Dockerfile": "FROM python:3.12-alpine\n",
         }
+        for label, text in {
+            "old BUILD_FROM layout": "ARG BUILD_FROM\nFROM ${BUILD_FROM}\n",
+            "pin drift": dockerfile_text().replace("1" * 64, "2" * 64, 1),
+            "missing arch stage": "".join(line + "\n" for line in dockerfile_text().splitlines() if "AS base-amd64" not in line),
+        }.items():
+            cases[label] = text
         for name, text in cases.items():
-            path = addon / name
+            path = addon / ("Dockerfile" if name not in ("build.yaml", "config.yaml") else name)
             old = path.read_text()
             path.write_text(text)
             commit(self.root)

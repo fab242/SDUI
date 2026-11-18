@@ -1,6 +1,12 @@
 # Projektstatus – SDUI
 
-**Stand: 2026-11-17**
+**Stand: 2026-11-18**
+
+## sdui-ha: HA-Pilot 1.0.14 gescheitert, Buildfix 1.0.15 (Branch `fix/sdui-ha-1-0-15-dockerfile-pin`, PR, nicht gemergt)
+
+- Pilot am 2026-11-18: `check` des HA-App-Ausführers erfolgreich, `install` von 1.0.14 gestoppt: Der Supervisor-Build von `local/aarch64-addon-sdui_ha:1.0.14` schlug fehl. Ursache: Der Supervisor lehnt den Digest-Pin (`@sha256`) in `build.yaml` ab und nimmt das Standard-Basisimage ohne Python. Die laufende App blieb auf 1.0.13 (manuell wiederhergestellt); `v1.0.14` ist damit in HA nicht installierbar, bleibt aber als veröffentlichtes Release bestehen.
+- Fix im PR: Basisimage-Pins stehen im Dockerfile (`ARG BUILD_ARCH`, je Architektur eine gepinnte Stufe, finale Stufe `FROM base-${BUILD_ARCH}`); `build.yaml` bleibt unverändert (Config-Digest und Build-Digest gleich). Version 1.0.15. Offline-Tests: 77 Release-Tests (1 übersprungen) und 35 sdui-ha-Tests bestanden. Der Build auf dem Supervisor ist noch nicht belegt (Testbuild auf Unraid mit `BUILD_ARCH=amd64` und HA-Pilot folgen). Kein Tag, kein Release, kein HA-Eingriff durch diesen PR.
+
 
 ## sdui-ha: erster signierter Release P4 (veröffentlicht 2026-11-17)
 
