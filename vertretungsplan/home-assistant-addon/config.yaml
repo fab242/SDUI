@@ -1,0 +1,58 @@
+name: Vertretungsplan 7b
+slug: vertretungsplan
+version: "1.0.4"
+description: Prüft den Vertretungsplan der Evangelischen Gemeinschaftsschule Erfurt für Klasse 7b.
+url: https://github.com/fab242/SDUI
+arch:
+  - amd64
+  - aarch64
+  - armv7
+startup: services
+boot: auto
+init: false
+hassio_api: true
+homeassistant_api: true
+ports:
+  8199/tcp: 8199
+options:
+  plan_url: https://www.evangelische-gemeinschaftsschule-erfurt.de/service/vertretungsplan/
+  school_user: ""
+  school_pass: ""
+  klasse: 7b
+  plan_next_day_from: "12:00"
+  check_window_starts: "06:55,17:55"
+  check_window_minutes: 30
+  check_interval_minutes: 5
+  run_at_start: false
+  notify_always: false
+  notify_on_empty: true
+  dump_raw: false
+  verbose: false
+  wa_provider: none
+  waha_url: ""
+  waha_session: default
+  waha_chat_id: ""
+  waha_test_chat_id: ""
+  waha_production_enabled: false
+  waha_apikey: ""
+schema:
+  plan_url: url
+  school_user: str
+  school_pass: password
+  klasse: str
+  plan_next_day_from: str
+  check_window_starts: str
+  check_window_minutes: int(0,120)
+  check_interval_minutes: int(1,30)
+  run_at_start: bool
+  notify_always: bool
+  notify_on_empty: bool
+  dump_raw: bool
+  verbose: bool
+  wa_provider: list(waha|none|callmebot)
+  waha_url: str?
+  waha_session: str
+  waha_chat_id: str?
+  waha_test_chat_id: str?
+  waha_production_enabled: bool
+  waha_apikey: password?

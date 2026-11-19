@@ -1,0 +1,29 @@
+name: WAHA
+slug: waha
+version: "1.0.6"
+description: Lokaler WhatsApp-HTTP-Dienst für SDUI-Benachrichtigungen.
+url: https://github.com/fab242/SDUI
+arch:
+  - aarch64
+startup: services
+boot: auto
+init: false
+hassio_api: true
+homeassistant_api: true
+ports:
+  3000/tcp: 9999
+  3001/tcp: 9998
+options:
+  api_key: ""
+  dashboard_enabled: true
+  dashboard_username: admin
+  dashboard_password: ""
+  default_engine: WEBJS
+  log_level: info
+schema:
+  api_key: password
+  dashboard_enabled: bool
+  dashboard_username: str
+  dashboard_password: password
+  default_engine: list(WEBJS|NOWEB)
+  log_level: list(trace|debug|info|warn|error)
