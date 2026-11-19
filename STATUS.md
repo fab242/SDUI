@@ -1,6 +1,12 @@
 # Projektstatus – SDUI
 
-**Stand: 2026-11-18**
+**Stand: 2026-11-19**
+
+## Add-on-Quellen Vertretungsplan und WAHA gesichert (2026-11-19)
+
+- Die bisher nur auf Home Assistant liegenden Add-on-Quellen sind jetzt im Repository: `vertretungsplan/home-assistant-addon/` (Live-Stand **1.0.4**) und `waha/home-assistant-addon/` (Live-Stand **1.0.6**), jeweils dateigleich mit `/addons/local/…` ohne `*.bak-*` und `__pycache__`.
+- Geprüft: alle Zugangsfelder in `config.yaml` leer, keine WhatsApp-Sitzungen (liegen unter `/data/sessions`), keine Chat-IDs oder Schlüssel.
+- Live in Home Assistant nichts geändert. Die Unraid-Variante in `vertretungsplan/` ist älter als der Add-on-Code; Angleichung bleibt eine eigene Entscheidung.
 
 ## sdui-ha: 1.0.15 live auf Home Assistant (2026-11-18)
 
